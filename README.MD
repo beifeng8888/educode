@@ -1,4 +1,2 @@
-# GoFrame Template For SingleRepo
+# backend for educode
 
-Quick Start: 
-- https://goframe.org/quick
