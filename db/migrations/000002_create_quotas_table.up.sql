@@ -1,0 +1,21 @@
+CREATE TABLE `quotas` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `user_id` BIGINT UNSIGNED NOT NULL,
+  
+  `cpu_total_milli` INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '1000 milli = 1 cpu',
+  `cpu_used_milli` INT UNSIGNED NOT NULL DEFAULT 0,
+  
+  `memory_total_mb` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `memory_used_mb` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  
+  `storage_total_gb` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `storage_used_gb` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_user_id` (`user_id`),
+  
+  CONSTRAINT `fk_quotas_user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='user quotas';

@@ -1,0 +1,23 @@
+package users
+
+import (
+	"context"
+	"educode/internal/dao"
+	"educode/internal/model/entity"
+
+	"github.com/gogf/gf/v2/crypto/gmd5"
+	"github.com/gogf/gf/v2/errors/gcode"
+	"github.com/gogf/gf/v2/errors/gerror"
+)
+
+func (u *Users) Login(ctx context.Context, username, password string) (err error) {
+	var user *entity.Users
+
+	err = dao.Users.Ctx(ctx).Where(dao.Users.Columns().Username, username).Scan(&user)
+	if user == nil {
+		err = gerror.NewCode(gcode.CodeValidationFailed, "Account or password incorrect")
+	} else if user.PasswordHash != gmd5.MustEncryptString(password) {
+		err = gerror.NewCode(gcode.CodeValidationFailed, "Account or password incorrect")
+	}
+	return
+}
