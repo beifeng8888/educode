@@ -5,7 +5,7 @@ import (
 )
 
 type RegisterReq struct {
-	g.Meta   `path:"/register" tags:"Users" method:"post" summary:"Register"`
+	g.Meta   `path:"/" method:"post" tags:"Users"`
 	Username string `v:"required" json:"username"`
 	Password string `v:"required" json:"password"`
 }

@@ -10,7 +10,7 @@ import (
 	"github.com/gogf/gf/v2/errors/gerror"
 )
 
-func (u *Users) Login(ctx context.Context, username, password string) (err error) {
+func (u *Users) Login(ctx context.Context, username, password string) (userId uint64, err error) {
 	var user *entity.Users
 
 	err = dao.Users.Ctx(ctx).Where(dao.Users.Columns().Username, username).Scan(&user)
@@ -19,5 +19,6 @@ func (u *Users) Login(ctx context.Context, username, password string) (err error
 	} else if user.PasswordHash != gmd5.MustEncryptString(password) {
 		err = gerror.NewCode(gcode.CodeValidationFailed, "Account or password incorrect")
 	}
+	userId = user.Id
 	return
 }

@@ -9,7 +9,10 @@ import (
 	"github.com/gogf/gf/v2/os/gcmd"
 
 	"educode/internal/controller/health"
+	"educode/internal/controller/pvcs"
 	"educode/internal/controller/users"
+	"educode/internal/controller/workspaces"
+	"educode/internal/middleware"
 )
 
 var (
@@ -32,8 +35,28 @@ var (
 			s.Group("/users", func(group *ghttp.RouterGroup) {
 				group.Middleware(ghttp.MiddlewareHandlerResponse)
 				group.Bind(
-					users.NewV1(),
+					users.NewV1().Login,
+					users.NewV1().Register,
 				)
+				group.Middleware(middleware.AuthBySession)
+				group.Bind(
+					users.NewV1().Whoami,
+					users.NewV1().GetQuota,
+				)
+			})
+			s.Group("/workspaces", func(group *ghttp.RouterGroup) {
+				group.Middleware(
+					ghttp.MiddlewareHandlerResponse,
+					middleware.AuthBySession,
+				)
+				group.Bind(workspaces.NewV1())
+			})
+			s.Group("/pvcs", func(group *ghttp.RouterGroup) {
+				group.Middleware(
+					ghttp.MiddlewareHandlerResponse,
+					middleware.AuthBySession,
+				)
+				group.Bind(pvcs.NewV1())
 			})
 			s.Run()
 			return nil

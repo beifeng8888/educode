@@ -5,7 +5,7 @@ import (
 )
 
 type LoginReq struct {
-	g.Meta   `path:"/login" tags:"Users" method:"post" summary:"Login"`
+	g.Meta   `path:"/" method:"get" tags:"Users"`
 	Username string `v:"required" json:"username"`
 	Password string `v:"required" json:"password"`
 }

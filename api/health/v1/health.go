@@ -5,8 +5,8 @@ import (
 )
 
 type HealthReq struct {
-	g.Meta `path:"/" tags:"Health" method:"get" summary:"health check-point"`
+	g.Meta `path:"/" method:"get" tags:"Health"`
 }
 type HealthRes struct {
-	Status string `json:"status" dc:"api status"`
+	Status string `json:"status" dc:"api status, OK if server is ok"`
 }

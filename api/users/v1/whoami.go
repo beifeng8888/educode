@@ -5,8 +5,9 @@ import (
 )
 
 type WhoamiReq struct {
-	g.Meta   `path:"/whoami" tags:"Users" method:"get" summary:"get my username"`
+	g.Meta `path:"/whoami" method:"get" tags:"Users"`
 }
+
 type WhoamiRes struct {
 	Username string `json:"username"`
 }
