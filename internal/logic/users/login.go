@@ -14,11 +14,13 @@ func (u *Users) Login(ctx context.Context, username, password string) (userId ui
 	var user *entity.Users
 
 	err = dao.Users.Ctx(ctx).Where(dao.Users.Columns().Username, username).Scan(&user)
-	if user == nil {
+	if err != nil {
+	} else if user == nil {
 		err = gerror.NewCode(gcode.CodeValidationFailed, "Account or password incorrect")
 	} else if user.PasswordHash != gmd5.MustEncryptString(password) {
 		err = gerror.NewCode(gcode.CodeValidationFailed, "Account or password incorrect")
+	} else {
+		userId = user.Id
 	}
-	userId = user.Id
 	return
 }

@@ -5,8 +5,9 @@ import (
 )
 
 type DeleteReq struct {
-	g.Meta `path:"/" method:"delete" tags:"Pvcs"`
-	Id     uint64 `json:"id"`
+	g.Meta `path:"/:id" method:"delete" tags:"Pvcs"`
+	Id     uint64 `v:"required"`
+	Force  bool   `d:"false" dc:"true to force delete"`
 }
 
 type DeleteRes struct {

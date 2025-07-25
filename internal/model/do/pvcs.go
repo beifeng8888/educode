@@ -20,4 +20,5 @@ type Pvcs struct {
 	AccessMode       interface{} //
 	CreatedAt        *gtime.Time //
 	UpdatedAt        *gtime.Time //
+	Status           interface{} // Pending, Bound, Lost
 }

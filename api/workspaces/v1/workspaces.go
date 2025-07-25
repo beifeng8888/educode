@@ -19,7 +19,7 @@ type pvc struct {
 
 type GetOneReq struct {
 	g.Meta `path:"/:id" method:"get" tags:"Workspaces"`
-	Id     uint64 `json:"id"`
+	Id     uint64
 }
 
 type GetOneRes struct {
@@ -44,7 +44,7 @@ type GetListRes []entity.Workspaces
 
 type DeleteReq struct {
 	g.Meta `path:"/:id" method:"delete" tags:"Workspaces"`
-	Id     uint64 `json:"id"`
+	Id     uint64
 }
 
 type DeleteRes struct {

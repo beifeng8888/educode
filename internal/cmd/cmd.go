@@ -8,11 +8,13 @@ import (
 	"github.com/gogf/gf/v2/net/ghttp"
 	"github.com/gogf/gf/v2/os/gcmd"
 
+	"educode/internal/controller/forwardauth"
 	"educode/internal/controller/health"
 	"educode/internal/controller/pvcs"
 	"educode/internal/controller/users"
 	"educode/internal/controller/workspaces"
 	"educode/internal/middleware"
+	"educode/internal/service/k8s"
 )
 
 var (
@@ -24,6 +26,8 @@ var (
 			if err := connDb(); err != nil {
 				panic(err.Error())
 			}
+
+			k8s.Register(k8s.New())
 
 			s := g.Server()
 			s.Group("/health", func(group *ghttp.RouterGroup) {
@@ -57,6 +61,12 @@ var (
 					middleware.AuthBySession,
 				)
 				group.Bind(pvcs.NewV1())
+			})
+			s.Group("/forwardauth", func(group *ghttp.RouterGroup) {
+				group.Middleware(
+					middleware.AuthBySession,
+				)
+				group.Bind(forwardauth.NewV1())
 			})
 			s.Run()
 			return nil

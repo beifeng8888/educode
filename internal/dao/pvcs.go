@@ -5,7 +5,10 @@
 package dao
 
 import (
+	"context"
 	"educode/internal/dao/internal"
+	"educode/internal/model/do"
+	"educode/internal/model/entity"
 )
 
 // pvcsDao is the data access object for the table pvcs.
@@ -20,3 +23,23 @@ var (
 )
 
 // Add your custom methods and functionality below.
+
+func (p *pvcsDao) InsertPvc(ctx context.Context, pvc do.Pvcs) (id uint64, err error) {
+	r, err := p.Ctx(ctx).Data(pvc).Insert()
+	if err != nil {
+		return 0, err
+	}
+	tmp, err := r.LastInsertId()
+	return uint64(tmp), err
+}
+
+func (p *pvcsDao) GetPvcById(ctx context.Context, id uint64) (pvc *entity.Pvcs, err error) {
+	pvc = &entity.Pvcs{}
+	err = p.Ctx(ctx).Where(do.Pvcs{Id: id}).Scan(pvc)
+	return
+}
+
+func (p *pvcsDao) DeletePvcById(ctx context.Context, id uint64) error {
+	_, err := p.Ctx(ctx).Where(do.Pvcs{Id: id}).Delete()
+	return err
+}

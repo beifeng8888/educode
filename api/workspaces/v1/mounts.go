@@ -8,6 +8,7 @@ import (
 
 type CreateMountReq struct {
 	g.Meta `path:"/:wid/mounts" method:"post" tags:"Workspaces"`
+	Wid    uint64
 	pvc
 }
 
@@ -16,15 +17,15 @@ type CreateMountRes struct {
 
 type GetMountListReq struct {
 	g.Meta `path:"/:id/mounts" method:"get" tags:"Workspaces"`
-	Id     uint64 `json:"id"`
+	Id     uint64
 }
 
 type GetMountListRes []entity.WorkspacePvcMounts
 
 type DeleteMountReq struct {
 	g.Meta `path:"/:wid/mounts/:id" method:"delete" tags:"Workspaces"`
-	Wid    uint64 `json:"wid"`
-	Id     uint64 `json:"id"`
+	Wid    uint64
+	Id     uint64
 }
 
 type DeleteMountRes struct {

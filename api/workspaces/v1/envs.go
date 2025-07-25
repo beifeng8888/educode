@@ -6,13 +6,14 @@ import (
 
 type GetEnvsReq struct {
 	g.Meta `path:"/:id/envs" method:"get" tags:"Workspaces"`
-	Id     uint64 `json:"id"`
+	Id     uint64
 }
 
 type GetEnvsRes map[string]string
 
 type PutEnvsReq struct {
 	g.Meta `path:"/:id/envs" method:"put" tags:"Workspaces"`
+	Id     uint64
 	Env    map[string]string `json:"env"`
 }
 

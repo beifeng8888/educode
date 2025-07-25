@@ -29,6 +29,7 @@ type PvcsColumns struct {
 	AccessMode       string //
 	CreatedAt        string //
 	UpdatedAt        string //
+	Status           string // Pending, Bound, Lost
 }
 
 // pvcsColumns holds the columns for the table pvcs.
@@ -41,6 +42,7 @@ var pvcsColumns = PvcsColumns{
 	AccessMode:       "access_mode",
 	CreatedAt:        "created_at",
 	UpdatedAt:        "updated_at",
+	Status:           "status",
 }
 
 // NewPvcsDao creates and returns a new DAO object for table data access.

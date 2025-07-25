@@ -8,7 +8,7 @@ import (
 
 type CreateForwardsReq struct {
 	g.Meta        `path:"/:id/forwards" method:"post" tags:"Workspaces"`
-	Id            uint64 `json:"id"`
+	Id            uint64
 	TargetService string `json:"targetService" orm:"target_service" description:""`
 }
 
@@ -24,8 +24,8 @@ type GetForwardsListRes []entity.HttpForwards
 
 type DeleteForwardsReq struct {
 	g.Meta `path:"/:wid/forwards/:id" method:"delete" tags:"Workspaces"`
-	Wid    uint64 `json:"wid"`
-	Id     uint64 `json:"id"`
+	Wid    uint64
+	Id     uint64
 }
 
 type DeleteForwardsRes struct {
