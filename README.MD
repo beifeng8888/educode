@@ -3,6 +3,32 @@
 ### config
 
 config file is manifest/config/config.yaml
+```yaml
+# https://goframe.org/docs/web/server-config-file-template
+server:
+  address:     ":8000"
+  accessLogEnabled: true
+  # start api doc
+  openapiPath: "/api.json"
+  swaggerPath: "/swagger"
+
+
+# https://goframe.org/docs/core/glog-config
+logger:
+  level : "all"
+  stdout: true
+
+# https://goframe.org/docs/core/gdb-config-file
+database:
+  default:
+    # change mysql url to your own
+    link: "mysql:root:12345678@tcp(127.0.0.1:3306)/test"
+
+
+# redis:
+#  address: "127.0.0.1:6379"
+#  password: "12345678"
+```
 
 ### how to use
 
