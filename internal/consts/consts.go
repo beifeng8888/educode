@@ -15,5 +15,8 @@ const (
 
 // Limits
 const (
-	LimitGb = "educode/limitGb"
+	LimitGb           = "educode/limitGb"
+	ResourceCpuMilli  = "educode/resourceCpuMilli"
+	ResourceMemoryMb  = "educode/resourceMemoryMb"
+	ResourceStorageGb = "educode/resourceStorageGb"
 )

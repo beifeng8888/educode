@@ -72,34 +72,34 @@ func (s *sK8s) GetPvc(ctx context.Context, id uint64) (*entity.Pvcs, error) {
 	}, nil
 }
 
-func (s *sK8s) CreatePvc(ctx context.Context, pvcs *entity.Pvcs) error {
+func (s *sK8s) CreatePvc(ctx context.Context, pvc *entity.Pvcs) error {
 	pvcClient := s.clientset.CoreV1().PersistentVolumeClaims(consts.Namespace)
-	pvc := corev1.PersistentVolumeClaim{
+	p := &corev1.PersistentVolumeClaim{
 		ObjectMeta: metav1.ObjectMeta{
-			Name:      id2pvcName(pvcs.Id),
+			Name:      id2pvcName(pvc.Id),
 			Namespace: consts.Namespace,
 			Labels: map[string]string{
-				consts.Id:     strconv.Itoa(int(pvcs.Id)),
-				consts.UserId: strconv.Itoa(int(pvcs.UserId)),
+				consts.Id:     strconv.Itoa(int(pvc.Id)),
+				consts.UserId: strconv.Itoa(int(pvc.UserId)),
 			},
 			Annotations: map[string]string{
-				consts.Name:     pvcs.PvcName,
-				consts.LimitGb:  strconv.Itoa(int(pvcs.LimitGb)),
-				consts.CreateAt: pvcs.CreatedAt.String(),
-				consts.UpdateAt: pvcs.UpdatedAt.String(),
+				consts.Name:     pvc.PvcName,
+				consts.LimitGb:  strconv.Itoa(int(pvc.LimitGb)),
+				consts.CreateAt: pvc.CreatedAt.String(),
+				consts.UpdateAt: pvc.UpdatedAt.String(),
 			},
 		},
 		Spec: corev1.PersistentVolumeClaimSpec{
-			AccessModes:      []corev1.PersistentVolumeAccessMode{corev1.PersistentVolumeAccessMode(pvcs.AccessMode)},
-			StorageClassName: &pvcs.StorageClassName,
+			AccessModes:      []corev1.PersistentVolumeAccessMode{corev1.PersistentVolumeAccessMode(pvc.AccessMode)},
+			StorageClassName: &pvc.StorageClassName,
 			Resources: corev1.VolumeResourceRequirements{
 				Requests: corev1.ResourceList{
-					corev1.ResourceStorage: resource.MustParse(strconv.Itoa(int(pvcs.LimitGb)) + "Gi"),
+					corev1.ResourceStorage: resource.MustParse(strconv.Itoa(int(pvc.LimitGb)) + "Gi"),
 				},
 			},
 		},
 	}
-	_, err := pvcClient.Create(ctx, &pvc, metav1.CreateOptions{})
+	_, err := pvcClient.Create(ctx, p, metav1.CreateOptions{})
 	return err
 }
 

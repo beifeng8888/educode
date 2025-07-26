@@ -6,6 +6,7 @@ package dao
 
 import (
 	"educode/internal/dao/internal"
+	"encoding/json"
 )
 
 // workspacesDao is the data access object for the table workspaces.
@@ -20,3 +21,17 @@ var (
 )
 
 // Add your custom methods and functionality below.
+
+func Env2map(env string) (map[string]string, error) {
+	res := make(map[string]string)
+	err := json.Unmarshal([]byte(env), &res)
+	return res, err
+}
+
+func Map2env(m map[string]string) (string, error) {
+	str, err := json.Marshal(m)
+	if err != nil {
+		return "", err
+	}
+	return string(str), err
+}

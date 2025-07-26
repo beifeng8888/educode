@@ -15,8 +15,12 @@ import (
 type IK8s interface {
 	GetPvcList(ctx context.Context, uid uint64) ([]entity.Pvcs, error)
 	GetPvc(ctx context.Context, id uint64) (*entity.Pvcs, error)
-	CreatePvc(ctx context.Context, pvcs *entity.Pvcs) error
+	CreatePvc(ctx context.Context, pvc *entity.Pvcs) error
 	DeletePvc(ctx context.Context, id uint64) error
+	GetWorkspaceList(ctx context.Context, uid uint64) ([]entity.Workspaces, error)
+	GetWorkspace(ctx context.Context, id uint64) (*entity.Workspaces, error)
+	CreateWorkspace(ctx context.Context, workspace *entity.Workspaces, mounts []entity.WorkspacePvcMounts) error
+	DeleteWorkspace(ctx context.Context, id uint64) error
 }
 
 var ins IK8s
