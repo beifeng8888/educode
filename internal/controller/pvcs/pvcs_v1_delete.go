@@ -2,7 +2,6 @@ package pvcs
 
 import (
 	"context"
-	"fmt"
 
 	v1 "educode/api/pvcs/v1"
 	"educode/internal/consts"
@@ -15,7 +14,6 @@ import (
 
 func (c *ControllerV1) Delete(ctx context.Context, req *v1.DeleteReq) (res *v1.DeleteRes, err error) {
 	userId := g.RequestFromCtx(ctx).Session.MustGet(consts.UserId).Uint64()
-	fmt.Println(req.Id)
 	pvc, err := pvcs.GetOne(ctx, req.Id)
 	if err != nil {
 		return
