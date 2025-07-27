@@ -154,7 +154,6 @@ func (s *sK8s) CreateWorkspace(ctx context.Context, workspace *entity.Workspaces
 			},
 			Template: corev1.PodTemplateSpec{
 				ObjectMeta: metav1.ObjectMeta{
-					Namespace: consts.Namespace,
 					Labels: map[string]string{
 						consts.Id: strconv.Itoa(int(workspace.Id)),
 					},
