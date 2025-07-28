@@ -19,6 +19,7 @@ func (c *ControllerV1) Create(ctx context.Context, req *v1.CreateReq) (res *v1.C
 		ResourceMemoryMb:  req.ResourceMemoryMb,
 		ResourceStorageGb: req.ResourceStorageGb,
 		Envs:              req.Envs,
+		Description:       req.Description,
 		Pvcs:              req.Pvcs,
 	})
 	if err != nil {

@@ -26,6 +26,7 @@ type CreateMeta struct {
 	ResourceMemoryMb  uint
 	ResourceStorageGb uint
 	Envs              map[string]string
+	Description       string
 	Pvcs              []v1.Pvc
 }
 
@@ -33,6 +34,20 @@ func (w *Workspaces) Create(ctx context.Context, cre CreateMeta) (workspace *ent
 	envsStr, err := dao.Map2env(cre.Envs)
 	if err != nil {
 		return nil, gerror.Wrap(err, "failed to convert envs to string")
+	}
+
+	workspaceId, err := dao.Workspaces.InsertWorkspace(ctx, &do.Workspaces{
+		UserId:            cre.UserId,
+		WorkspaceName:     cre.Name,
+		Image:             cre.Image,
+		ResourceCpuMilli:  cre.ResourceCpuMilli,
+		ResourceMemoryMb:  cre.ResourceMemoryMb,
+		ResourceStorageGb: cre.ResourceStorageGb,
+		Envs:              envsStr,
+		Description:       cre.Description,
+	})
+	if err != nil {
+		return nil, gerror.Wrap(err, "failed to insert workspace into database")
 	}
 
 	createdPvcIds := []uint64{}
@@ -52,6 +67,7 @@ func (w *Workspaces) Create(ctx context.Context, cre CreateMeta) (workspace *ent
 				for _, id := range createdPvcIds {
 					pvcservice.New().Delete(ctx, id, true)
 				}
+				dao.Workspaces.DeleteWorkspaceById(ctx, workspaceId)
 				return nil, gerror.Wrap(createErr, "failed to create new PVC for workspace")
 			}
 			pvcId = newPvc.Id
@@ -59,38 +75,28 @@ func (w *Workspaces) Create(ctx context.Context, cre CreateMeta) (workspace *ent
 		} else {
 			pvcId = pvcReq.Id
 		}
-		workspacePvcMounts[i] = entity.WorkspacePvcMounts{
-			PvcId:     pvcId,
-			MountPath: pvcReq.MountPath,
+		workspacePvcMounts[i].Id, err = dao.WorkspacePvcMounts.Insert(ctx, workspaceId, pvcId, pvcReq.MountPath)
+		if err != nil {
+			for _, id := range createdPvcIds {
+				pvcservice.New().Delete(ctx, id, true)
+			}
+			dao.Workspaces.DeleteWorkspaceById(ctx, workspaceId)
+			return nil, gerror.Wrap(err, "failed to create pvc mount for workspace")
 		}
+		workspacePvcMounts[i].MountPath = pvcReq.MountPath
+		workspacePvcMounts[i].PvcId = pvcId
 	}
 
-	id, err := dao.Workspaces.InsertWorkspace(ctx, &do.Workspaces{
-		UserId:            cre.UserId,
-		WorkspaceName:     cre.Name,
-		Image:             cre.Image,
-		ResourceCpuMilli:  cre.ResourceCpuMilli,
-		ResourceMemoryMb:  cre.ResourceMemoryMb,
-		ResourceStorageGb: cre.ResourceStorageGb,
-		Envs:              envsStr,
-	})
+	workspace, err = dao.Workspaces.GetWorkspaceById(ctx, workspaceId)
 	if err != nil {
-		for _, pvcId := range createdPvcIds {
-			pvcservice.New().Delete(ctx, pvcId, true)
-		}
-		return nil, gerror.Wrap(err, "failed to insert workspace into database")
-	}
-
-	workspace, err = dao.Workspaces.GetWorkspaceById(ctx, uint64(id))
-	if err != nil {
-		dao.Workspaces.DeleteWorkspaceById(ctx, uint64(id))
+		dao.Workspaces.DeleteWorkspaceById(ctx, workspaceId)
 		for _, pvcId := range createdPvcIds {
 			pvcservice.New().Delete(ctx, pvcId, true)
 		}
 		return nil, gerror.Wrap(err, "failed to retrieve newly created workspace from database")
 	}
 	if workspace == nil {
-		dao.Workspaces.DeleteWorkspaceById(ctx, uint64(id))
+		dao.Workspaces.DeleteWorkspaceById(ctx, workspaceId)
 		for _, pvcId := range createdPvcIds {
 			pvcservice.New().Delete(ctx, pvcId, true)
 		}
@@ -99,7 +105,7 @@ func (w *Workspaces) Create(ctx context.Context, cre CreateMeta) (workspace *ent
 
 	err = k8s.Get().CreateWorkspace(ctx, workspace, workspacePvcMounts)
 	if err != nil {
-		dao.Workspaces.DeleteWorkspaceById(ctx, uint64(id))
+		dao.Workspaces.DeleteWorkspaceById(ctx, workspaceId)
 		for _, pvcId := range createdPvcIds {
 			pvcservice.New().Delete(ctx, pvcId, true)
 		}
@@ -109,9 +115,18 @@ func (w *Workspaces) Create(ctx context.Context, cre CreateMeta) (workspace *ent
 }
 
 func (w *Workspaces) GetList(ctx context.Context, userId uint64) (res []entity.Workspaces, err error) {
-	return k8s.Get().GetWorkspaceList(ctx, userId)
+	return dao.Workspaces.GetWorkspaceByUser(ctx, userId)
 }
 
 func (w *Workspaces) GetMountList(ctx context.Context, workspaceId uint64) (res []entity.WorkspacePvcMounts, err error) {
 	return k8s.Get().GetWorkspaceMount(ctx, workspaceId)
+}
+
+func (w *Workspaces) Delete(ctx context.Context, workspaceId uint64, force bool) error {
+	err := dao.Workspaces.DeleteWorkspaceById(ctx, workspaceId)
+	if err != nil && !force {
+		return err
+	}
+	err = k8s.Get().DeleteWorkspace(ctx, workspaceId)
+	return err
 }

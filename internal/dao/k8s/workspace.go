@@ -59,6 +59,7 @@ func (s *sK8s) GetWorkspaceList(ctx context.Context, uid uint64) ([]entity.Works
 			Envs:              env,
 			CreatedAt:         gtime.NewFromStr(dep.ObjectMeta.Annotations[consts.CreateAt]),
 			UpdatedAt:         gtime.NewFromStr(dep.ObjectMeta.Annotations[consts.UpdateAt]),
+			Description:       dep.ObjectMeta.Annotations[consts.Description],
 		})
 	}
 	return workspaces, nil
@@ -101,6 +102,7 @@ func (s *sK8s) GetWorkspace(ctx context.Context, id uint64) (*entity.Workspaces,
 		Envs:              env,
 		CreatedAt:         gtime.NewFromStr(dep.ObjectMeta.Annotations[consts.CreateAt]),
 		UpdatedAt:         gtime.NewFromStr(dep.ObjectMeta.Annotations[consts.UpdateAt]),
+		Description:       dep.ObjectMeta.Annotations[consts.Description],
 	}, nil
 }
 
@@ -144,6 +146,7 @@ func (s *sK8s) CreateWorkspace(ctx context.Context, workspace *entity.Workspaces
 				consts.ResourceStorageGb: strconv.Itoa(int(workspace.ResourceStorageGb)),
 				consts.CreateAt:          workspace.CreatedAt.String(),
 				consts.UpdateAt:          workspace.UpdatedAt.String(),
+				consts.Description:       workspace.Description,
 			},
 		},
 		Spec: appsv1.DeploymentSpec{

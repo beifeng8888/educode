@@ -6,11 +6,12 @@ const (
 
 // metadata
 const (
-	UserId   = "educode/uid"
-	Id       = "educode/id"
-	Name     = "educode/name"
-	CreateAt = "educode/create_at"
-	UpdateAt = "educode/update_at"
+	UserId      = "educode/uid"
+	Id          = "educode/id"
+	Name        = "educode/name"
+	CreateAt    = "educode/create_at"
+	UpdateAt    = "educode/update_at"
+	Description = "educode/description"
 )
 
 // Limits

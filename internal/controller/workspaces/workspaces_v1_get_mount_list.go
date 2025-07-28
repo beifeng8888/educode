@@ -15,11 +15,11 @@ func (c *ControllerV1) GetMountList(ctx context.Context, req *v1.GetMountListReq
 	userId := controller.GetUserIdFromCtx(ctx)
 
 	// Authorize
-	workspace, err := dao.Workspaces.GetWorkspaceByUser(ctx, userId, req.Id)
+	workspace, err := dao.Workspaces.GetWorkspaceById(ctx, req.Id)
 	if err != nil {
 		return nil, err
 	}
-	if workspace == nil {
+	if workspace == nil || userId != workspace.UserId {
 		return nil, gerror.NewCode(gcode.CodeNotFound, "workspace not found")
 	}
 

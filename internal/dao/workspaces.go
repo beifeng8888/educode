@@ -20,18 +20,19 @@ var (
 )
 
 // Add your custom methods and functionality below.
-func (d *workspacesDao) GetWorkspaceByUser(ctx context.Context, userId, workspaceId uint64) (*entity.Workspaces, error) {
-	var workspace *entity.Workspaces
-	err := d.Ctx(ctx).Where(d.Columns().Id, workspaceId).Where(d.Columns().UserId, userId).Scan(&workspace)
+func (d *workspacesDao) GetWorkspaceByUser(ctx context.Context, userId uint64) ([]entity.Workspaces, error) {
+	workspace := make([]entity.Workspaces, 0)
+	err := d.Ctx(ctx).Where(d.Columns().UserId, userId).Scan(&workspace)
 	return workspace, err
 }
 
-func (d *workspacesDao) InsertWorkspace(ctx context.Context, data *do.Workspaces) (id int64, err error) {
+func (d *workspacesDao) InsertWorkspace(ctx context.Context, data *do.Workspaces) (id uint64, err error) {
 	result, err := d.Ctx(ctx).Data(data).Insert()
 	if err != nil {
 		return 0, err
 	}
-	return result.LastInsertId()
+	res, err := result.LastInsertId()
+	return uint64(res), err
 }
 
 func (d *workspacesDao) GetWorkspaceById(ctx context.Context, id uint64) (*entity.Workspaces, error) {

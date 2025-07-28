@@ -25,15 +25,18 @@ type GetOneReq struct {
 type GetOneRes struct {
 	Id                uint64                      `json:"id"`
 	WorkspaceName     string                      `json:"workspaceName"`
-	Image             string                      `json:"image" description:"container image"` // container image
+	Image             string                      `json:"image" description:"container image"`
 	ResourceCpuMilli  uint                        `json:"resourceCpuMilli"`
 	ResourceMemoryMb  uint                        `json:"resourceMemoryMb"`
 	ResourceStorageGb uint                        `json:"resourceStorageGb"`
 	Envs              map[string]string           `json:"envs"`
 	CreatedAt         *gtime.Time                 `json:"createdAt"`
 	UpdatedAt         *gtime.Time                 `json:"updatedAt"`
+	Status            int                         `json:"status" description:"0: Stopped, 1: Running, 2: Restarting"`
+	LastRunAt         *gtime.Time                 `json:"lastRunAt"`
+	Description       string                      `json:"description"`
 	PvcsMounts        []entity.WorkspacePvcMounts `json:"pvcsMounts" dc:"workspace's pvcs"`
-	HttpForwards      []entity.HttpForwards       `json:"httpForwards"`
+	// HttpForwards      []entity.HttpForwards       `json:"httpForwards"`
 }
 
 type GetListReq struct {
@@ -45,6 +48,7 @@ type GetListRes []entity.Workspaces
 type DeleteReq struct {
 	g.Meta `path:"/:id" method:"delete" tags:"Workspaces"`
 	Id     uint64 `json:"id" v:"required" in:"path"`
+	Force  bool   `d:"false" in:"query" dc:"true to force delete"`
 }
 
 type DeleteRes struct {
@@ -58,6 +62,7 @@ type CreateReq struct {
 	ResourceMemoryMb  uint              `json:"resourceMemoryMb" v:"required"`
 	ResourceStorageGb uint              `json:"resourceStorageGb" v:"required"`
 	Envs              map[string]string `json:"envs" v:"required"`
+	Description       string            `json:"description" d:""`
 	Pvcs              []Pvc             `json:"pvcs" v:"required" dc:"workspace's pvcs"`
 }
 
