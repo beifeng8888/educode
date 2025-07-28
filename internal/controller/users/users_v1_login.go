@@ -11,7 +11,7 @@ import (
 
 func (c *ControllerV1) Login(ctx context.Context, req *v1.LoginReq) (res *v1.LoginRes, err error) {
 	r := g.RequestFromCtx(ctx)
-	userId, err := c.users.Login(ctx, req.Username, req.Password)
+	userId, err := s.Login(ctx, req.Username, req.Password)
 	if err != nil {
 		return
 	}

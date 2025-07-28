@@ -9,7 +9,7 @@ import (
 
 type GetOneReq struct {
 	g.Meta `path:"/:id" method:"get" tags:"Pvcs"`
-	Id     uint64 `v:"required" in:"path"`
+	Id     uint64 `json:"id" v:"required" in:"path"`
 }
 
 type GetOneRes struct {

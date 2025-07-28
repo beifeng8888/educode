@@ -7,10 +7,10 @@ import (
 	"github.com/gogf/gf/v2/os/gtime"
 )
 
-type pvc struct {
+type Pvc struct {
 	Create           bool   `json:"create" v:"required" description:"create new pvc?"`
 	Id               uint64 `json:"id" description:"create=false"`
-	PvcName          string `json:"pvcName" description:"create=true User-defined"` // User-defined
+	PvcName          string `json:"pvcName" description:"create=true User-defined"`
 	LimitGb          uint   `json:"limitGb" description:"create=true"`
 	StorageClassName string `json:"storageClassName" description:"create=true"`
 	AccessMode       string `json:"accessMode" description:"create=true"`
@@ -19,7 +19,7 @@ type pvc struct {
 
 type GetOneReq struct {
 	g.Meta `path:"/:id" method:"get" tags:"Workspaces"`
-	Id     uint64 `v:"required" in:"path"`
+	Id     uint64 `json:"id" v:"required" in:"path"`
 }
 
 type GetOneRes struct {
@@ -44,7 +44,7 @@ type GetListRes []entity.Workspaces
 
 type DeleteReq struct {
 	g.Meta `path:"/:id" method:"delete" tags:"Workspaces"`
-	Id     uint64 `v:"required" in:"path"`
+	Id     uint64 `json:"id" v:"required" in:"path"`
 }
 
 type DeleteRes struct {
@@ -52,14 +52,13 @@ type DeleteRes struct {
 
 type CreateReq struct {
 	g.Meta            `path:"/" method:"post" tags:"Workspaces"`
-	Id                uint64            `json:"id" v:"required"`
 	WorkspaceName     string            `json:"workspaceName" v:"required"`
 	Image             string            `json:"image" v:"required"`
 	ResourceCpuMilli  uint              `json:"resourceCpuMilli" v:"required"`
 	ResourceMemoryMb  uint              `json:"resourceMemoryMb" v:"required"`
 	ResourceStorageGb uint              `json:"resourceStorageGb" v:"required"`
 	Envs              map[string]string `json:"envs" v:"required"`
-	Pvcs              []pvc             `json:"pvcs" v:"required" dc:"workspace's pvcs"`
+	Pvcs              []Pvc             `json:"pvcs" v:"required" dc:"workspace's pvcs"`
 }
 
 type CreateRes struct {

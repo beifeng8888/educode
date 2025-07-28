@@ -31,6 +31,9 @@ type WorkspacesColumns struct {
 	Envs              string //
 	CreatedAt         string //
 	UpdatedAt         string //
+	Status            string // 0: Stopped, 1: Running, 2: Restarting
+	LastRunAt         string //
+	Description       string //
 }
 
 // workspacesColumns holds the columns for the table workspaces.
@@ -45,6 +48,9 @@ var workspacesColumns = WorkspacesColumns{
 	Envs:              "envs",
 	CreatedAt:         "created_at",
 	UpdatedAt:         "updated_at",
+	Status:            "status",
+	LastRunAt:         "last_run_at",
+	Description:       "description",
 }
 
 // NewWorkspacesDao creates and returns a new DAO object for table data access.

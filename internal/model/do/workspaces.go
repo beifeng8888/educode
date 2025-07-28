@@ -22,4 +22,7 @@ type Workspaces struct {
 	Envs              interface{} //
 	CreatedAt         *gtime.Time //
 	UpdatedAt         *gtime.Time //
+	Status            interface{} // 0: Stopped, 1: Running, 2: Restarting
+	LastRunAt         *gtime.Time //
+	Description       interface{} //
 }

@@ -20,3 +20,10 @@ const (
 	ResourceMemoryMb  = "educode/resourceMemoryMb"
 	ResourceStorageGb = "educode/resourceStorageGb"
 )
+
+// Workspace Status
+const (
+	WorkspaceStatusStopped    = 0
+	WorkspaceStatusRunning    = 1
+	WorkspaceStatusRestarting = 2
+)

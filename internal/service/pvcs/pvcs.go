@@ -4,10 +4,16 @@ import (
 	"context"
 
 	"educode/internal/dao"
+	"educode/internal/dao/k8s"
 	"educode/internal/model/do"
 	"educode/internal/model/entity"
-	"educode/internal/service/k8s"
 )
+
+type sPvcs struct{}
+
+func New() IPvcs {
+	return &sPvcs{}
+}
 
 type CreateMeta struct {
 	UserId           uint64
@@ -18,15 +24,15 @@ type CreateMeta struct {
 	AccessMode string
 }
 
-func GetList(ctx context.Context, uid uint64) ([]entity.Pvcs, error) {
+func (s *sPvcs) GetList(ctx context.Context, uid uint64) ([]entity.Pvcs, error) {
 	return k8s.Get().GetPvcList(ctx, uid)
 }
 
-func GetOne(ctx context.Context, id uint64) (pvc *entity.Pvcs, err error) {
+func (s *sPvcs) GetOne(ctx context.Context, id uint64) (pvc *entity.Pvcs, err error) {
 	return k8s.Get().GetPvc(ctx, id)
 }
 
-func Create(ctx context.Context, cre CreateMeta) (pvc *entity.Pvcs, err error) {
+func (s *sPvcs) Create(ctx context.Context, cre CreateMeta) (pvc *entity.Pvcs, err error) {
 	id, err := dao.Pvcs.InsertPvc(ctx, do.Pvcs{
 		UserId:           cre.UserId,
 		PvcName:          cre.PvcName,
@@ -52,7 +58,7 @@ func Create(ctx context.Context, cre CreateMeta) (pvc *entity.Pvcs, err error) {
 	return
 }
 
-func Delete(ctx context.Context, id uint64, force bool) (err error) {
+func (s *sPvcs) Delete(ctx context.Context, id uint64, force bool) (err error) {
 	err = dao.Pvcs.DeletePvcById(ctx, id)
 	if err != nil && !force {
 		return

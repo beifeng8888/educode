@@ -6,6 +6,8 @@ import (
 	"educode/internal/model/entity"
 	"strconv"
 
+	"github.com/gogf/gf/v2/errors/gcode"
+	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/os/gtime"
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/resource"
@@ -110,4 +112,12 @@ func (s *sK8s) DeletePvc(ctx context.Context, id uint64) error {
 
 func id2pvcName(id uint64) string {
 	return "pvc-" + strconv.Itoa(int(id))
+}
+
+func pvcName2id(name string) (uint64, error) {
+	if len(name) <= 4 || name[:4] != "pvc-" {
+		return 0, gerror.NewCode(gcode.CodeInternalError, "Unknowing pvc name")
+	}
+	id, err := strconv.Atoi(name[4:])
+	return uint64(id), err
 }

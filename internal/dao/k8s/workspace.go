@@ -111,7 +111,7 @@ func (s *sK8s) CreateWorkspace(ctx context.Context, workspace *entity.Workspaces
 	volumesMounts := make([]corev1.VolumeMount, 0)
 	for _, mount := range mounts {
 		volumes = append(volumes, corev1.Volume{
-			Name: id2pvcName(mount.PvcId),
+			Name: id2mountName(mount.Id),
 			VolumeSource: corev1.VolumeSource{
 				PersistentVolumeClaim: &corev1.PersistentVolumeClaimVolumeSource{
 					ClaimName: id2pvcName(mount.PvcId),
@@ -119,7 +119,7 @@ func (s *sK8s) CreateWorkspace(ctx context.Context, workspace *entity.Workspaces
 			},
 		})
 		volumesMounts = append(volumesMounts, corev1.VolumeMount{
-			Name:      id2pvcName(mount.PvcId),
+			Name:      id2mountName(mount.Id),
 			MountPath: mount.MountPath,
 		})
 	}
@@ -175,6 +175,7 @@ func (s *sK8s) CreateWorkspace(ctx context.Context, workspace *entity.Workspaces
 							corev1.ResourceStorage: resource.MustParse(strconv.Itoa(int(workspace.ResourceStorageGb)) + "Gi"),
 						},
 					},
+					AutomountServiceAccountToken: boolPoint(false),
 				},
 			},
 		},
@@ -214,4 +215,8 @@ func envVars2env(envVars []corev1.EnvVar) (string, error) {
 		m[kv.Name] = kv.Value
 	}
 	return dao.Map2env(m)
+}
+
+func boolPoint(b bool) *bool {
+	return &b
 }

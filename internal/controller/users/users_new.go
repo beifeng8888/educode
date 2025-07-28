@@ -6,15 +6,15 @@ package users
 
 import (
 	"educode/api/users"
-	userLogic "educode/internal/logic/users" 
+	userService "educode/internal/service/users"
 )
 
-type ControllerV1 struct{
-	users *userLogic.Users  
-}
+var (
+	s = userService.New()
+)
+
+type ControllerV1 struct{}
 
 func NewV1() users.IUsersV1 {
-	return &ControllerV1{
-		users: userLogic.New(),
-	}
+	return &ControllerV1{}
 }

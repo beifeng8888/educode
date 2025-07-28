@@ -13,14 +13,18 @@ import (
 )
 
 type IK8s interface {
+	// pvc
 	GetPvcList(ctx context.Context, uid uint64) ([]entity.Pvcs, error)
 	GetPvc(ctx context.Context, id uint64) (*entity.Pvcs, error)
 	CreatePvc(ctx context.Context, pvc *entity.Pvcs) error
 	DeletePvc(ctx context.Context, id uint64) error
+	// workspace
 	GetWorkspaceList(ctx context.Context, uid uint64) ([]entity.Workspaces, error)
 	GetWorkspace(ctx context.Context, id uint64) (*entity.Workspaces, error)
 	CreateWorkspace(ctx context.Context, workspace *entity.Workspaces, mounts []entity.WorkspacePvcMounts) error
 	DeleteWorkspace(ctx context.Context, id uint64) error
+	// mount
+	GetWorkspaceMount(ctx context.Context, id uint64) ([]entity.WorkspacePvcMounts, error)
 }
 
 var ins IK8s
@@ -31,7 +35,7 @@ func Register(i IK8s) {
 
 func Get() IK8s {
 	if ins == nil {
-		panic("k8s service not registered!")
+		panic("k8s dao not registered!")
 	}
 	return ins
 }

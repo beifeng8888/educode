@@ -13,8 +13,8 @@ import (
 	"educode/internal/controller/pvcs"
 	"educode/internal/controller/users"
 	"educode/internal/controller/workspaces"
+	k8sdao "educode/internal/dao/k8s"
 	"educode/internal/middleware"
-	"educode/internal/service/k8s"
 )
 
 var (
@@ -27,7 +27,7 @@ var (
 				panic(err.Error())
 			}
 
-			k8s.Register(k8s.New())
+			k8sdao.Register(k8sdao.New())
 
 			s := g.Server()
 			s.Group("/health", func(group *ghttp.RouterGroup) {
