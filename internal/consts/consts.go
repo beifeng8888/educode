@@ -1,7 +1,13 @@
 package consts
 
-const (
-	Namespace = "educode"
+import (
+	"context"
+
+	"github.com/gogf/gf/v2/frame/g"
+)
+
+var (
+	Namespace = g.Cfg().MustGet(context.TODO(), "namespace").String()
 )
 
 // metadata

@@ -12,6 +12,8 @@ server:
   openapiPath: "/api.json"
   swaggerPath: "/swagger"
 
+# Namespace for kubernetes
+namespace: "educode"
 
 # https://goframe.org/docs/core/glog-config
 logger:
