@@ -99,7 +99,7 @@ func (w *Workspaces) Create(ctx context.Context, cre CreateMeta) (workspace *ent
 		for _, pvcId := range createdPvcIds {
 			pvcservice.New().Delete(ctx, pvcId, true)
 		}
-		return nil, gerror.Wrap(err, "failed to create workspace in Kubernetes")
+		return nil, gerror.Wrap(err, "failed to create svc in Kubernetes")
 	}
 	err = k8s.Get().CreateWorkspace(ctx, workspace, workspacePvcMounts)
 	if err != nil {
@@ -107,6 +107,7 @@ func (w *Workspaces) Create(ctx context.Context, cre CreateMeta) (workspace *ent
 		for _, pvcId := range createdPvcIds {
 			pvcservice.New().Delete(ctx, pvcId, true)
 		}
+		k8s.Get().DeleteSvc(ctx, workspaceId)
 		return nil, gerror.Wrap(err, "failed to create workspace in Kubernetes")
 	}
 	return

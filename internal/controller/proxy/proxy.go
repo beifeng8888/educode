@@ -43,6 +43,9 @@ func ProxyServer(r *ghttp.Request) {
 		userId       = controller.GetUserIdFromCtx(ctx)
 		key          = strconv.Itoa(int(userId)) + targetHost
 	)
+	if userId == 0 {
+		r.Response.WriteStatusExit(http.StatusForbidden)
+	}
 	v, err := c.Get(ctx, key)
 	var ok bool = false
 	if err != nil {
