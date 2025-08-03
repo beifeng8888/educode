@@ -1,6 +1,7 @@
 package proxy
 
 import (
+	"educode/internal/consts"
 	"educode/internal/controller"
 	"educode/internal/dao"
 	"net"
@@ -37,7 +38,7 @@ func ProxyServer(r *ghttp.Request) {
 		proxyToPath  = "/" + r.GetRouter("path").String()
 		port         = r.GetRouter("port").String()
 		workspaceIdS = r.GetRouter("id").String()
-		targetHost   = "workspace-" + workspaceIdS + "-0." + "workspace-" + workspaceIdS + ".educode.svc.cluster.local:" + port
+		targetHost   = "workspace-" + workspaceIdS + "-0." + "workspace-" + workspaceIdS + "." + consts.Namespace + ".svc.cluster.local:" + port
 		ctx          = r.Context()
 		userId       = controller.GetUserIdFromCtx(ctx)
 		key          = strconv.Itoa(int(userId)) + targetHost
