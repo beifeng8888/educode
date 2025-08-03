@@ -13,7 +13,7 @@ import (
 
 func (s *sK8s) GetWorkspaceMount(ctx context.Context, id uint64) ([]entity.WorkspacePvcMounts, error) {
 	depClient := s.clientset.AppsV1().Deployments(consts.Namespace)
-	dep, err := depClient.Get(ctx, id2workspaceName(id), metav1.GetOptions{})
+	dep, err := depClient.Get(ctx, Id2workspaceName(id), metav1.GetOptions{})
 	if err != nil {
 		return nil, err
 	}

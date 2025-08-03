@@ -10,6 +10,7 @@ import (
 
 	"educode/internal/controller/forwardauth"
 	"educode/internal/controller/health"
+	"educode/internal/controller/proxy"
 	"educode/internal/controller/pvcs"
 	"educode/internal/controller/users"
 	"educode/internal/controller/workspaces"
@@ -68,6 +69,7 @@ var (
 				)
 				group.Bind(forwardauth.NewV1())
 			})
+			s.BindHandler("/proxy/:id/:port/*path", proxy.ProxyServer)
 			s.Run()
 			return nil
 		},

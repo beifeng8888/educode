@@ -27,9 +27,10 @@ database:
     link: "mysql:root:12345678@tcp(127.0.0.1:3306)/test"
 
 
-# redis:
-#  address: "127.0.0.1:6379"
-#  password: "12345678"
+redis:
+  # change address and pass to your own
+  address: "127.0.0.1:6379"
+  pass: "12345678"
 ```
 
 ### how to use

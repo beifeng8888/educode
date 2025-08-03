@@ -18,6 +18,7 @@ const (
 	CreateAt    = "educode/create_at"
 	UpdateAt    = "educode/update_at"
 	Description = "educode/description"
+	App         = "app"
 )
 
 // Limits

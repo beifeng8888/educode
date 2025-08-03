@@ -16,98 +16,98 @@ import (
 )
 
 func (s *sK8s) GetWorkspaceList(ctx context.Context, uid uint64) ([]entity.Workspaces, error) {
-	depClient := s.clientset.AppsV1().Deployments(consts.Namespace)
+	staClient := s.clientset.AppsV1().StatefulSets(consts.Namespace)
 	selector := labels.SelectorFromSet(labels.Set{
 		consts.UserId: strconv.Itoa(int(uid)),
 	})
-	depList, err := depClient.List(ctx, metav1.ListOptions{
+	staList, err := staClient.List(ctx, metav1.ListOptions{
 		LabelSelector: selector.String(),
 	})
 	if err != nil {
 		return nil, err
 	}
 	workspaces := make([]entity.Workspaces, 0)
-	for _, dep := range depList.Items {
-		id, err := strconv.Atoi(dep.ObjectMeta.Labels[consts.Id])
+	for _, sta := range staList.Items {
+		id, err := strconv.Atoi(sta.ObjectMeta.Labels[consts.Id])
 		if err != nil {
 			return nil, err
 		}
-		resourceCpuMilli, err := strconv.Atoi(dep.ObjectMeta.Annotations[consts.ResourceCpuMilli])
+		resourceCpuMilli, err := strconv.Atoi(sta.ObjectMeta.Annotations[consts.ResourceCpuMilli])
 		if err != nil {
 			return nil, err
 		}
-		resourceMemoryMb, err := strconv.Atoi(dep.ObjectMeta.Annotations[consts.ResourceMemoryMb])
+		resourceMemoryMb, err := strconv.Atoi(sta.ObjectMeta.Annotations[consts.ResourceMemoryMb])
 		if err != nil {
 			return nil, err
 		}
-		resourceStorageGb, err := strconv.Atoi(dep.ObjectMeta.Annotations[consts.ResourceStorageGb])
+		resourceStorageGb, err := strconv.Atoi(sta.ObjectMeta.Annotations[consts.ResourceStorageGb])
 		if err != nil {
 			return nil, err
 		}
-		env, err := envVars2env(dep.Spec.Template.Spec.Containers[0].Env)
+		env, err := envVars2env(sta.Spec.Template.Spec.Containers[0].Env)
 		if err != nil {
 			return nil, err
 		}
 		workspaces = append(workspaces, entity.Workspaces{
 			Id:                uint64(id),
 			UserId:            uid,
-			WorkspaceName:     dep.ObjectMeta.Labels[consts.Name],
-			Image:             dep.Spec.Template.Spec.Containers[0].Image,
+			WorkspaceName:     sta.ObjectMeta.Labels[consts.Name],
+			Image:             sta.Spec.Template.Spec.Containers[0].Image,
 			ResourceCpuMilli:  uint(resourceCpuMilli),
 			ResourceMemoryMb:  uint(resourceMemoryMb),
 			ResourceStorageGb: uint(resourceStorageGb),
 			Envs:              env,
-			CreatedAt:         gtime.NewFromStr(dep.ObjectMeta.Annotations[consts.CreateAt]),
-			UpdatedAt:         gtime.NewFromStr(dep.ObjectMeta.Annotations[consts.UpdateAt]),
-			Description:       dep.ObjectMeta.Annotations[consts.Description],
+			CreatedAt:         gtime.NewFromStr(sta.ObjectMeta.Annotations[consts.CreateAt]),
+			UpdatedAt:         gtime.NewFromStr(sta.ObjectMeta.Annotations[consts.UpdateAt]),
+			Description:       sta.ObjectMeta.Annotations[consts.Description],
 		})
 	}
 	return workspaces, nil
 }
 
 func (s *sK8s) GetWorkspace(ctx context.Context, id uint64) (*entity.Workspaces, error) {
-	depClient := s.clientset.AppsV1().Deployments(consts.Namespace)
-	dep, err := depClient.Get(ctx, id2workspaceName(id), metav1.GetOptions{})
+	staClient := s.clientset.AppsV1().StatefulSets(consts.Namespace)
+	sta, err := staClient.Get(ctx, Id2workspaceName(id), metav1.GetOptions{})
 	if err != nil {
 		return nil, err
 	}
-	userId, err := strconv.Atoi(dep.ObjectMeta.Labels[consts.UserId])
+	userId, err := strconv.Atoi(sta.ObjectMeta.Labels[consts.UserId])
 	if err != nil {
 		return nil, err
 	}
-	resourceCpuMilli, err := strconv.Atoi(dep.ObjectMeta.Annotations[consts.ResourceCpuMilli])
+	resourceCpuMilli, err := strconv.Atoi(sta.ObjectMeta.Annotations[consts.ResourceCpuMilli])
 	if err != nil {
 		return nil, err
 	}
-	resourceMemoryMb, err := strconv.Atoi(dep.ObjectMeta.Annotations[consts.ResourceMemoryMb])
+	resourceMemoryMb, err := strconv.Atoi(sta.ObjectMeta.Annotations[consts.ResourceMemoryMb])
 	if err != nil {
 		return nil, err
 	}
-	resourceStorageGb, err := strconv.Atoi(dep.ObjectMeta.Annotations[consts.ResourceStorageGb])
+	resourceStorageGb, err := strconv.Atoi(sta.ObjectMeta.Annotations[consts.ResourceStorageGb])
 	if err != nil {
 		return nil, err
 	}
-	env, err := envVars2env(dep.Spec.Template.Spec.Containers[0].Env)
+	env, err := envVars2env(sta.Spec.Template.Spec.Containers[0].Env)
 	if err != nil {
 		return nil, err
 	}
 	return &entity.Workspaces{
 		Id:                id,
 		UserId:            uint64(userId),
-		WorkspaceName:     dep.ObjectMeta.Labels[consts.Name],
-		Image:             dep.Spec.Template.Spec.Containers[0].Image,
+		WorkspaceName:     sta.ObjectMeta.Labels[consts.Name],
+		Image:             sta.Spec.Template.Spec.Containers[0].Image,
 		ResourceCpuMilli:  uint(resourceCpuMilli),
 		ResourceMemoryMb:  uint(resourceMemoryMb),
 		ResourceStorageGb: uint(resourceStorageGb),
 		Envs:              env,
-		CreatedAt:         gtime.NewFromStr(dep.ObjectMeta.Annotations[consts.CreateAt]),
-		UpdatedAt:         gtime.NewFromStr(dep.ObjectMeta.Annotations[consts.UpdateAt]),
-		Description:       dep.ObjectMeta.Annotations[consts.Description],
+		CreatedAt:         gtime.NewFromStr(sta.ObjectMeta.Annotations[consts.CreateAt]),
+		UpdatedAt:         gtime.NewFromStr(sta.ObjectMeta.Annotations[consts.UpdateAt]),
+		Description:       sta.ObjectMeta.Annotations[consts.Description],
 	}, nil
 }
 
 func (s *sK8s) CreateWorkspace(ctx context.Context, workspace *entity.Workspaces, mounts []entity.WorkspacePvcMounts) error {
-	depClient := s.clientset.AppsV1().Deployments(consts.Namespace)
+	staClient := s.clientset.AppsV1().StatefulSets(consts.Namespace)
 
 	volumes := make([]corev1.Volume, 0)
 	volumesMounts := make([]corev1.VolumeMount, 0)
@@ -131,9 +131,9 @@ func (s *sK8s) CreateWorkspace(ctx context.Context, workspace *entity.Workspaces
 		return err
 	}
 
-	deployment := &appsv1.Deployment{
+	statefulSet := &appsv1.StatefulSet{
 		ObjectMeta: metav1.ObjectMeta{
-			Name:      id2workspaceName(workspace.Id),
+			Name:      Id2workspaceName(workspace.Id),
 			Namespace: consts.Namespace,
 			Labels: map[string]string{
 				consts.Id:     strconv.Itoa(int(workspace.Id)),
@@ -149,7 +149,8 @@ func (s *sK8s) CreateWorkspace(ctx context.Context, workspace *entity.Workspaces
 				consts.Description:       workspace.Description,
 			},
 		},
-		Spec: appsv1.DeploymentSpec{
+		Spec: appsv1.StatefulSetSpec{
+			ServiceName: Id2workspaceName(workspace.Id),
 			Selector: &metav1.LabelSelector{
 				MatchLabels: map[string]string{
 					consts.Id: strconv.Itoa(int(workspace.Id)),
@@ -165,17 +166,17 @@ func (s *sK8s) CreateWorkspace(ctx context.Context, workspace *entity.Workspaces
 					Volumes: volumes,
 					Containers: []corev1.Container{
 						{
-							Name:         id2workspaceName(workspace.Id),
+							Name:         Id2workspaceName(workspace.Id),
 							Image:        workspace.Image,
 							Env:          env,
 							VolumeMounts: volumesMounts,
-						},
-					},
-					Resources: &corev1.ResourceRequirements{
-						Limits: corev1.ResourceList{
-							corev1.ResourceCPU:     resource.MustParse(strconv.Itoa(int(workspace.ResourceCpuMilli)) + "m"),
-							corev1.ResourceMemory:  resource.MustParse(strconv.Itoa(int(workspace.ResourceMemoryMb)) + "Mi"),
-							corev1.ResourceStorage: resource.MustParse(strconv.Itoa(int(workspace.ResourceStorageGb)) + "Gi"),
+							Resources: corev1.ResourceRequirements{
+								Limits: corev1.ResourceList{
+									corev1.ResourceCPU:              resource.MustParse(strconv.Itoa(int(workspace.ResourceCpuMilli)) + "m"),
+									corev1.ResourceMemory:           resource.MustParse(strconv.Itoa(int(workspace.ResourceMemoryMb)) + "Mi"),
+									corev1.ResourceEphemeralStorage: resource.MustParse(strconv.Itoa(int(workspace.ResourceStorageGb)) + "Gi"),
+								},
+							},
 						},
 					},
 					AutomountServiceAccountToken: boolPoint(false),
@@ -183,17 +184,17 @@ func (s *sK8s) CreateWorkspace(ctx context.Context, workspace *entity.Workspaces
 			},
 		},
 	}
-	_, err = depClient.Create(ctx, deployment, metav1.CreateOptions{})
+	_, err = staClient.Create(ctx, statefulSet, metav1.CreateOptions{})
 
 	return err
 }
 
 func (s *sK8s) DeleteWorkspace(ctx context.Context, id uint64) error {
-	depClient := s.clientset.AppsV1().Deployments(consts.Namespace)
-	return depClient.Delete(ctx, id2workspaceName(id), metav1.DeleteOptions{})
+	staClient := s.clientset.AppsV1().StatefulSets(consts.Namespace)
+	return staClient.Delete(ctx, Id2workspaceName(id), metav1.DeleteOptions{})
 }
 
-func id2workspaceName(id uint64) string {
+func Id2workspaceName(id uint64) string {
 	return "workspace-" + strconv.Itoa(int(id))
 }
 

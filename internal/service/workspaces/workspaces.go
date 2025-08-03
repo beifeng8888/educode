@@ -10,6 +10,7 @@ import (
 	pvcservice "educode/internal/service/pvcs"
 
 	"github.com/gogf/gf/v2/errors/gerror"
+	"github.com/gogf/gf/v2/frame/g"
 )
 
 type Workspaces struct{}
@@ -49,6 +50,11 @@ func (w *Workspaces) Create(ctx context.Context, cre CreateMeta) (workspace *ent
 	if err != nil {
 		return nil, gerror.Wrap(err, "failed to insert workspace into database")
 	}
+	workspace, err = dao.Workspaces.GetWorkspaceById(ctx, workspaceId)
+	if err != nil {
+		g.Log().Errorf(ctx, "Failed to get the newly created workspace: %v", err)
+		return nil, gerror.Wrap(err, "Failed to get the newly created workspace")
+	}
 
 	createdPvcIds := []uint64{}
 
@@ -87,22 +93,14 @@ func (w *Workspaces) Create(ctx context.Context, cre CreateMeta) (workspace *ent
 		workspacePvcMounts[i].PvcId = pvcId
 	}
 
-	workspace, err = dao.Workspaces.GetWorkspaceById(ctx, workspaceId)
+	err = k8s.Get().CreateSvc(ctx, workspaceId)
 	if err != nil {
 		dao.Workspaces.DeleteWorkspaceById(ctx, workspaceId)
 		for _, pvcId := range createdPvcIds {
 			pvcservice.New().Delete(ctx, pvcId, true)
 		}
-		return nil, gerror.Wrap(err, "failed to retrieve newly created workspace from database")
+		return nil, gerror.Wrap(err, "failed to create workspace in Kubernetes")
 	}
-	if workspace == nil {
-		dao.Workspaces.DeleteWorkspaceById(ctx, workspaceId)
-		for _, pvcId := range createdPvcIds {
-			pvcservice.New().Delete(ctx, pvcId, true)
-		}
-		return nil, gerror.New("newly created workspace not found after insertion")
-	}
-
 	err = k8s.Get().CreateWorkspace(ctx, workspace, workspacePvcMounts)
 	if err != nil {
 		dao.Workspaces.DeleteWorkspaceById(ctx, workspaceId)
@@ -111,7 +109,7 @@ func (w *Workspaces) Create(ctx context.Context, cre CreateMeta) (workspace *ent
 		}
 		return nil, gerror.Wrap(err, "failed to create workspace in Kubernetes")
 	}
-	return workspace, nil
+	return
 }
 
 func (w *Workspaces) GetList(ctx context.Context, userId uint64) (res []entity.Workspaces, err error) {
@@ -128,5 +126,9 @@ func (w *Workspaces) Delete(ctx context.Context, workspaceId uint64, force bool)
 		return err
 	}
 	err = k8s.Get().DeleteWorkspace(ctx, workspaceId)
+	if err != nil && !force {
+		return err
+	}
+	err = k8s.Get().DeleteSvc(ctx, workspaceId)
 	return err
 }

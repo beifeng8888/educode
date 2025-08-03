@@ -25,6 +25,9 @@ type IK8s interface {
 	DeleteWorkspace(ctx context.Context, id uint64) error
 	// mount
 	GetWorkspaceMount(ctx context.Context, id uint64) ([]entity.WorkspacePvcMounts, error)
+	// svc
+	CreateSvc(ctx context.Context, workspaceId uint64) error
+	DeleteSvc(ctx context.Context, workspaceId uint64) error
 }
 
 var ins IK8s
