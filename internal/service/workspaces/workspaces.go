@@ -112,8 +112,27 @@ func (w *Workspaces) Create(ctx context.Context, cre CreateMeta) (workspace *ent
 	return
 }
 
-func (w *Workspaces) GetList(ctx context.Context, userId uint64) (res []entity.Workspaces, err error) {
-	return dao.Workspaces.GetWorkspaceByUser(ctx, userId)
+func (w *Workspaces) GetList(ctx context.Context, userId uint64) (res v1.GetListRes, err error) {
+	workspaces, err := dao.Workspaces.GetWorkspaceByUser(ctx, userId)
+	if err != nil {
+		return
+	}
+	res = make(v1.GetListRes, len(workspaces))
+	for idx, workspace := range workspaces {
+		res[idx].Id = workspace.Id
+		res[idx].UserId = workspace.UserId
+		res[idx].WorkspaceName = workspace.WorkspaceName
+		res[idx].Image = workspace.Image
+		res[idx].ResourceCpuMilli = workspace.ResourceCpuMilli
+		res[idx].ResourceMemoryMb = workspace.ResourceMemoryMb
+		res[idx].ResourceStorageGb = workspace.ResourceStorageGb
+		res[idx].CreatedAt = workspace.CreatedAt
+		res[idx].UpdatedAt = workspace.UpdatedAt
+		res[idx].Status = workspace.Status
+		res[idx].LastRunAt = workspace.LastRunAt
+		res[idx].Description = workspace.Description
+	}
+	return
 }
 
 func (w *Workspaces) GetMountList(ctx context.Context, workspaceId uint64) (res []entity.WorkspacePvcMounts, err error) {

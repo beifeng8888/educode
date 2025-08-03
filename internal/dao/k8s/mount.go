@@ -12,13 +12,13 @@ import (
 )
 
 func (s *sK8s) GetWorkspaceMount(ctx context.Context, id uint64) ([]entity.WorkspacePvcMounts, error) {
-	depClient := s.clientset.AppsV1().Deployments(consts.Namespace)
-	dep, err := depClient.Get(ctx, Id2workspaceName(id), metav1.GetOptions{})
+	staClient := s.clientset.AppsV1().StatefulSets(consts.Namespace)
+	sta, err := staClient.Get(ctx, Id2workspaceName(id), metav1.GetOptions{})
 	if err != nil {
 		return nil, err
 	}
 
-	volumes := dep.Spec.Template.Spec.Volumes
+	volumes := sta.Spec.Template.Spec.Volumes
 	mount2pvc := make(map[uint64]uint64)
 	for _, volume := range volumes {
 		mountId, err := mountName2id(volume.Name)
@@ -33,7 +33,7 @@ func (s *sK8s) GetWorkspaceMount(ctx context.Context, id uint64) ([]entity.Works
 	}
 
 	res := make([]entity.WorkspacePvcMounts, 0)
-	mounts := dep.Spec.Template.Spec.Containers[0].VolumeMounts
+	mounts := sta.Spec.Template.Spec.Containers[0].VolumeMounts
 	for _, mount := range mounts {
 		mountId, err := mountName2id(mount.Name)
 		if err != nil {

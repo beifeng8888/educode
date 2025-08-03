@@ -43,7 +43,20 @@ type GetListReq struct {
 	g.Meta `path:"/" method:"get" tags:"Workspaces" summary:"/workspaces" dc:"only show basic workspace informations"`
 }
 
-type GetListRes []entity.Workspaces
+type GetListRes []struct {
+	Id                uint64      `json:"id"`
+	UserId            uint64      `json:"userId"`
+	WorkspaceName     string      `json:"workspaceName"`
+	Image             string      `json:"image"`
+	ResourceCpuMilli  uint        `json:"resourceCpuMilli"`
+	ResourceMemoryMb  uint        `json:"resourceMemoryMb"`
+	ResourceStorageGb uint        `json:"resourceStorageGb"`
+	CreatedAt         *gtime.Time `json:"createdAt"`
+	UpdatedAt         *gtime.Time `json:"updatedAt"`
+	Status            int         `json:"status" description:"0: Stopped, 1: Running, 2: Restarting"` // 0: Stopped, 1: Running, 2: Restarting
+	LastRunAt         *gtime.Time
+	Description       string
+}
 
 type DeleteReq struct {
 	g.Meta `path:"/:id" method:"delete" tags:"Workspaces"`
