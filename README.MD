@@ -7,17 +7,16 @@ config file is manifest/config/config.yaml
 # https://goframe.org/docs/web/server-config-file-template
 server:
   address:     ":8000"
-  accessLogEnabled: true
   # start api doc
-  openapiPath: "/api.json"
-  swaggerPath: "/swagger"
+  # openapiPath: "/api.json"
+  # swaggerPath: "/swagger"
 
 # Namespace for kubernetes
 namespace: "educode"
 
 # https://goframe.org/docs/core/glog-config
 logger:
-  level : "all"
+  level : "ERRO"
   stdout: true
 
 # https://goframe.org/docs/core/gdb-config-file
@@ -29,8 +28,12 @@ database:
 
 redis:
   # change address and pass to your own
-  address: "127.0.0.1:6379"
-  pass: "12345678"
+  redis:
+  default:
+    address: 127.0.0.1:6379
+  proxyAuth:
+    address: 127.0.0.1:6379
+    pass:
 ```
 
 ### how to use
