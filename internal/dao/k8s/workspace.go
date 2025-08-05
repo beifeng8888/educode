@@ -176,6 +176,11 @@ func (s *sK8s) CreateWorkspace(ctx context.Context, workspace *entity.Workspaces
 									corev1.ResourceMemory:           resource.MustParse(strconv.Itoa(int(workspace.ResourceMemoryMb)) + "Mi"),
 									corev1.ResourceEphemeralStorage: resource.MustParse(strconv.Itoa(int(workspace.ResourceStorageGb)) + "Gi"),
 								},
+								Requests: corev1.ResourceList{
+									corev1.ResourceCPU:              resource.MustParse(strconv.Itoa(int(float64(workspace.ResourceCpuMilli)*consts.RequestPercent)) + "m"),
+									corev1.ResourceMemory:           resource.MustParse(strconv.Itoa(int(float64(workspace.ResourceMemoryMb)*consts.RequestPercent)) + "Mi"),
+									corev1.ResourceEphemeralStorage: resource.MustParse(strconv.Itoa(int(float64(workspace.ResourceStorageGb)*consts.RequestPercent)) + "Gi"),
+								},
 							},
 						},
 					},

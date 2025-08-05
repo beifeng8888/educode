@@ -7,7 +7,8 @@ import (
 )
 
 var (
-	Namespace = g.Cfg().MustGet(context.TODO(), "namespace").String()
+	Namespace      = g.Cfg().MustGet(context.TODO(), "namespace").String()
+	RequestPercent = g.Cfg().MustGet(context.TODO(), "requestPercent").Float64()
 )
 
 // metadata

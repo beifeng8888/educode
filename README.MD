@@ -14,6 +14,9 @@ server:
 # Namespace for kubernetes
 namespace: "educode"
 
+# Percentage of request resources
+requestPercent: 0.1
+
 # https://goframe.org/docs/core/glog-config
 logger:
   level : "ERRO"
@@ -33,7 +36,7 @@ redis:
     address: 127.0.0.1:6379
   proxyAuth:
     address: 127.0.0.1:6379
-    pass:
+    # pass: 114514
 ```
 
 ### how to use
