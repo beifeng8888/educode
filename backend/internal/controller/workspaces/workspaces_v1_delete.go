@@ -9,7 +9,6 @@ import (
 	v1 "educode/api/workspaces/v1"
 	"educode/internal/controller"
 	"educode/internal/dao"
-	"educode/internal/service/workspaces"
 )
 
 func (c *ControllerV1) Delete(ctx context.Context, req *v1.DeleteReq) (res *v1.DeleteRes, err error) {
@@ -21,8 +20,8 @@ func (c *ControllerV1) Delete(ctx context.Context, req *v1.DeleteReq) (res *v1.D
 		return nil, err
 	}
 	if workspace == nil || userId != workspace.UserId {
-		return nil, gerror.NewCode(gcode.CodeNotFound, "workspace not found")
+		return nil, gerror.NewCode(gcode.CodeNotFound)
 	}
 
-	return nil, workspaces.New().Delete(ctx, req.Id, req.Force)
+	return nil, s.Delete(ctx, req.Id, req.Force)
 }

@@ -9,7 +9,7 @@ import (
 
 type Pvc struct {
 	Create           bool   `json:"create" v:"required" description:"create new pvc?"`
-	Id               uint64 `json:"id" description:"create=false"`
+	Id               string `json:"id" description:"create=false"`
 	PvcName          string `json:"pvcName" description:"create=true User-defined"`
 	LimitGb          uint   `json:"limitGb" description:"create=true"`
 	StorageClassName string `json:"storageClassName" description:"create=true"`
@@ -19,11 +19,11 @@ type Pvc struct {
 
 type GetOneReq struct {
 	g.Meta `path:"/:id" method:"get" tags:"Workspaces"`
-	Id     uint64 `json:"id" v:"required" in:"path"`
+	Id     string `json:"id" v:"required" in:"path"`
 }
 
 type GetOneRes struct {
-	Id                uint64                      `json:"id"`
+	Id                string                      `json:"id"`
 	WorkspaceName     string                      `json:"workspaceName"`
 	Image             string                      `json:"image" description:"container image"`
 	ResourceCpuMilli  uint                        `json:"resourceCpuMilli"`
@@ -44,8 +44,8 @@ type GetListReq struct {
 }
 
 type GetListRes []struct {
-	Id                uint64      `json:"id"`
-	UserId            uint64      `json:"userId"`
+	Id                string      `json:"id"`
+	UserId            string      `json:"userId"`
 	WorkspaceName     string      `json:"workspaceName"`
 	Image             string      `json:"image"`
 	ResourceCpuMilli  uint        `json:"resourceCpuMilli"`
@@ -60,7 +60,7 @@ type GetListRes []struct {
 
 type DeleteReq struct {
 	g.Meta `path:"/:id" method:"delete" tags:"Workspaces"`
-	Id     uint64 `json:"id" v:"required" in:"path"`
+	Id     string `json:"id" v:"required" in:"path"`
 	Force  bool   `d:"false" in:"query" dc:"true to force delete"`
 }
 
@@ -80,5 +80,5 @@ type CreateReq struct {
 }
 
 type CreateRes struct {
-	Id uint64 `json:"id"`
+	Id string `json:"id"`
 }

@@ -10,7 +10,7 @@ import (
 
 // Users is the golang structure for table users.
 type Users struct {
-	Id           uint64      `json:"id"           orm:"id"            description:""`                                 //
+	Id           string      `json:"id"           orm:"id"            description:""`                                 //
 	Username     string      `json:"username"     orm:"username"      description:""`                                 //
 	PasswordHash string      `json:"passwordHash" orm:"password_hash" description:""`                                 //
 	Status       int         `json:"status"       orm:"status"        description:"0: pending, 1: active, 2: banned"` // 0: pending, 1: active, 2: banned

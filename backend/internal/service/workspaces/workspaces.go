@@ -20,7 +20,7 @@ func New() IWorkspaces {
 }
 
 type CreateMeta struct {
-	UserId            uint64
+	UserId            string
 	Name              string
 	Image             string
 	ResourceCpuMilli  uint
@@ -56,11 +56,11 @@ func (w *Workspaces) Create(ctx context.Context, cre CreateMeta) (workspace *ent
 		return nil, gerror.Wrap(err, "Failed to get the newly created workspace")
 	}
 
-	createdPvcIds := []uint64{}
+	createdPvcIds := []string{}
 
 	workspacePvcMounts := make([]entity.WorkspacePvcMounts, len(cre.Pvcs))
 	for i, pvcReq := range cre.Pvcs {
-		var pvcId uint64
+		var pvcId string
 		if pvcReq.Create {
 			newPvc, createErr := pvcservice.New().Create(ctx, pvcservice.CreateMeta{
 				UserId:           cre.UserId,
@@ -113,7 +113,7 @@ func (w *Workspaces) Create(ctx context.Context, cre CreateMeta) (workspace *ent
 	return
 }
 
-func (w *Workspaces) GetList(ctx context.Context, userId uint64) (res v1.GetListRes, err error) {
+func (w *Workspaces) GetList(ctx context.Context, userId string) (res v1.GetListRes, err error) {
 	workspaces, err := dao.Workspaces.GetWorkspaceByUser(ctx, userId)
 	if err != nil {
 		return
@@ -136,11 +136,11 @@ func (w *Workspaces) GetList(ctx context.Context, userId uint64) (res v1.GetList
 	return
 }
 
-func (w *Workspaces) GetMountList(ctx context.Context, workspaceId uint64) (res []entity.WorkspacePvcMounts, err error) {
+func (w *Workspaces) GetMountList(ctx context.Context, workspaceId string) (res []entity.WorkspacePvcMounts, err error) {
 	return k8s.Get().GetWorkspaceMount(ctx, workspaceId)
 }
 
-func (w *Workspaces) Delete(ctx context.Context, workspaceId uint64, force bool) error {
+func (w *Workspaces) Delete(ctx context.Context, workspaceId string, force bool) error {
 	err := dao.Workspaces.DeleteWorkspaceById(ctx, workspaceId)
 	if err != nil && !force {
 		return err

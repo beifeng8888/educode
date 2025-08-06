@@ -15,10 +15,10 @@ import (
 	"k8s.io/apimachinery/pkg/labels"
 )
 
-func (s *sK8s) GetWorkspaceList(ctx context.Context, uid uint64) ([]entity.Workspaces, error) {
+func (s *sK8s) GetWorkspaceList(ctx context.Context, uid string) ([]entity.Workspaces, error) {
 	staClient := s.clientset.AppsV1().StatefulSets(consts.Namespace)
 	selector := labels.SelectorFromSet(labels.Set{
-		consts.UserId: strconv.Itoa(int(uid)),
+		consts.UserId: uid,
 	})
 	staList, err := staClient.List(ctx, metav1.ListOptions{
 		LabelSelector: selector.String(),
@@ -28,10 +28,7 @@ func (s *sK8s) GetWorkspaceList(ctx context.Context, uid uint64) ([]entity.Works
 	}
 	workspaces := make([]entity.Workspaces, 0)
 	for _, sta := range staList.Items {
-		id, err := strconv.Atoi(sta.ObjectMeta.Labels[consts.Id])
-		if err != nil {
-			return nil, err
-		}
+		id := sta.ObjectMeta.Labels[consts.Id]
 		resourceCpuMilli, err := strconv.Atoi(sta.ObjectMeta.Annotations[consts.ResourceCpuMilli])
 		if err != nil {
 			return nil, err
@@ -49,7 +46,7 @@ func (s *sK8s) GetWorkspaceList(ctx context.Context, uid uint64) ([]entity.Works
 			return nil, err
 		}
 		workspaces = append(workspaces, entity.Workspaces{
-			Id:                uint64(id),
+			Id:                id,
 			UserId:            uid,
 			WorkspaceName:     sta.ObjectMeta.Labels[consts.Name],
 			Image:             sta.Spec.Template.Spec.Containers[0].Image,
@@ -65,16 +62,13 @@ func (s *sK8s) GetWorkspaceList(ctx context.Context, uid uint64) ([]entity.Works
 	return workspaces, nil
 }
 
-func (s *sK8s) GetWorkspace(ctx context.Context, id uint64) (*entity.Workspaces, error) {
+func (s *sK8s) GetWorkspace(ctx context.Context, id string) (*entity.Workspaces, error) {
 	staClient := s.clientset.AppsV1().StatefulSets(consts.Namespace)
 	sta, err := staClient.Get(ctx, Id2workspaceName(id), metav1.GetOptions{})
 	if err != nil {
 		return nil, err
 	}
-	userId, err := strconv.Atoi(sta.ObjectMeta.Labels[consts.UserId])
-	if err != nil {
-		return nil, err
-	}
+	userId := sta.ObjectMeta.Labels[consts.UserId]
 	resourceCpuMilli, err := strconv.Atoi(sta.ObjectMeta.Annotations[consts.ResourceCpuMilli])
 	if err != nil {
 		return nil, err
@@ -93,7 +87,7 @@ func (s *sK8s) GetWorkspace(ctx context.Context, id uint64) (*entity.Workspaces,
 	}
 	return &entity.Workspaces{
 		Id:                id,
-		UserId:            uint64(userId),
+		UserId:            userId,
 		WorkspaceName:     sta.ObjectMeta.Labels[consts.Name],
 		Image:             sta.Spec.Template.Spec.Containers[0].Image,
 		ResourceCpuMilli:  uint(resourceCpuMilli),
@@ -136,8 +130,8 @@ func (s *sK8s) CreateWorkspace(ctx context.Context, workspace *entity.Workspaces
 			Name:      Id2workspaceName(workspace.Id),
 			Namespace: consts.Namespace,
 			Labels: map[string]string{
-				consts.Id:     strconv.Itoa(int(workspace.Id)),
-				consts.UserId: strconv.Itoa(int(workspace.UserId)),
+				consts.Id:     workspace.Id,
+				consts.UserId: workspace.UserId,
 			},
 			Annotations: map[string]string{
 				consts.Name:              workspace.WorkspaceName,
@@ -153,13 +147,13 @@ func (s *sK8s) CreateWorkspace(ctx context.Context, workspace *entity.Workspaces
 			ServiceName: Id2workspaceName(workspace.Id),
 			Selector: &metav1.LabelSelector{
 				MatchLabels: map[string]string{
-					consts.Id: strconv.Itoa(int(workspace.Id)),
+					consts.Id: workspace.Id,
 				},
 			},
 			Template: corev1.PodTemplateSpec{
 				ObjectMeta: metav1.ObjectMeta{
 					Labels: map[string]string{
-						consts.Id: strconv.Itoa(int(workspace.Id)),
+						consts.Id: workspace.Id,
 					},
 				},
 				Spec: corev1.PodSpec{
@@ -194,13 +188,13 @@ func (s *sK8s) CreateWorkspace(ctx context.Context, workspace *entity.Workspaces
 	return err
 }
 
-func (s *sK8s) DeleteWorkspace(ctx context.Context, id uint64) error {
+func (s *sK8s) DeleteWorkspace(ctx context.Context, id string) error {
 	staClient := s.clientset.AppsV1().StatefulSets(consts.Namespace)
 	return staClient.Delete(ctx, Id2workspaceName(id), metav1.DeleteOptions{})
 }
 
-func Id2workspaceName(id uint64) string {
-	return "workspace-" + strconv.Itoa(int(id))
+func Id2workspaceName(id string) string {
+	return "workspace-" + id
 }
 
 func env2envVars(env string) ([]corev1.EnvVar, error) {

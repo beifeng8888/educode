@@ -20,7 +20,7 @@ func (c *ControllerV1) GetMountList(ctx context.Context, req *v1.GetMountListReq
 		return nil, err
 	}
 	if workspace == nil || userId != workspace.UserId {
-		return nil, gerror.NewCode(gcode.CodeNotFound, "workspace not found")
+		return nil, gerror.NewCode(gcode.CodeNotFound)
 	}
 
 	list, err := s.GetMountList(ctx, req.Id)

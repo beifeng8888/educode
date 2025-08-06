@@ -16,7 +16,7 @@ func New() IPvcs {
 }
 
 type CreateMeta struct {
-	UserId           uint64
+	UserId           string
 	PvcName          string
 	LimitGb          uint
 	StorageClassName string
@@ -24,11 +24,11 @@ type CreateMeta struct {
 	AccessMode string
 }
 
-func (s *sPvcs) GetList(ctx context.Context, uid uint64) ([]entity.Pvcs, error) {
+func (s *sPvcs) GetList(ctx context.Context, uid string) ([]entity.Pvcs, error) {
 	return k8s.Get().GetPvcList(ctx, uid)
 }
 
-func (s *sPvcs) GetOne(ctx context.Context, id uint64) (pvc *entity.Pvcs, err error) {
+func (s *sPvcs) GetOne(ctx context.Context, id string) (pvc *entity.Pvcs, err error) {
 	return k8s.Get().GetPvc(ctx, id)
 }
 
@@ -58,7 +58,7 @@ func (s *sPvcs) Create(ctx context.Context, cre CreateMeta) (pvc *entity.Pvcs, e
 	return
 }
 
-func (s *sPvcs) Delete(ctx context.Context, id uint64, force bool) (err error) {
+func (s *sPvcs) Delete(ctx context.Context, id string, force bool) (err error) {
 	err = dao.Pvcs.DeletePvcById(ctx, id)
 	if err != nil && !force {
 		return

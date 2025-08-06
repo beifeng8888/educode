@@ -4,14 +4,13 @@ import (
 	"context"
 	"educode/internal/consts"
 	"educode/internal/model/entity"
-	"strconv"
 
 	"github.com/gogf/gf/v2/errors/gcode"
 	"github.com/gogf/gf/v2/errors/gerror"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
-func (s *sK8s) GetWorkspaceMount(ctx context.Context, id uint64) ([]entity.WorkspacePvcMounts, error) {
+func (s *sK8s) GetWorkspaceMount(ctx context.Context, id string) ([]entity.WorkspacePvcMounts, error) {
 	staClient := s.clientset.AppsV1().StatefulSets(consts.Namespace)
 	sta, err := staClient.Get(ctx, Id2workspaceName(id), metav1.GetOptions{})
 	if err != nil {
@@ -19,7 +18,7 @@ func (s *sK8s) GetWorkspaceMount(ctx context.Context, id uint64) ([]entity.Works
 	}
 
 	volumes := sta.Spec.Template.Spec.Volumes
-	mount2pvc := make(map[uint64]uint64)
+	mount2pvc := make(map[string]string)
 	for _, volume := range volumes {
 		mountId, err := mountName2id(volume.Name)
 		if err != nil {
@@ -54,14 +53,13 @@ func (s *sK8s) GetWorkspaceMount(ctx context.Context, id uint64) ([]entity.Works
 	return res, nil
 }
 
-func id2mountName(id uint64) string {
-	return "mount-" + strconv.Itoa(int(id))
+func id2mountName(id string) string {
+	return "mount-" + id
 }
 
-func mountName2id(name string) (uint64, error) {
+func mountName2id(name string) (string, error) {
 	if len(name) <= 6 || name[:6] != "mount-" {
-		return 0, gerror.NewCode(gcode.CodeInternalError, "Unknowing mount name")
+		return "", gerror.NewCode(gcode.CodeInternalError, "Unknowing mount name")
 	}
-	id, err := strconv.Atoi(name[6:])
-	return uint64(id), err
+	return name[6:], nil
 }

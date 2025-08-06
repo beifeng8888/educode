@@ -5,7 +5,7 @@ import (
 )
 
 type IUsers interface {
-	Login(ctx context.Context, username, password string) (userId uint64, err error)
+	Login(ctx context.Context, username, password string) (userId string, err error)
 	Register(ctx context.Context, username, password string) (err error)
-	GetUsername(ctx context.Context, userId uint64) (username string, err error)
+	GetUsername(ctx context.Context, userId string) (username string, err error)
 }

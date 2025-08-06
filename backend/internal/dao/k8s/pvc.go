@@ -15,10 +15,10 @@ import (
 	"k8s.io/apimachinery/pkg/labels"
 )
 
-func (s *sK8s) GetPvcList(ctx context.Context, uid uint64) ([]entity.Pvcs, error) {
+func (s *sK8s) GetPvcList(ctx context.Context, uid string) ([]entity.Pvcs, error) {
 	pvcClient := s.clientset.CoreV1().PersistentVolumeClaims(consts.Namespace)
 	selector := labels.SelectorFromSet(labels.Set{
-		consts.UserId: strconv.Itoa(int(uid)),
+		consts.UserId: uid,
 	})
 
 	listOptions := metav1.ListOptions{
@@ -32,13 +32,13 @@ func (s *sK8s) GetPvcList(ctx context.Context, uid uint64) ([]entity.Pvcs, error
 
 	pvcs := make([]entity.Pvcs, 0)
 	for _, x := range list.Items {
-		id, _ := strconv.Atoi(x.ObjectMeta.Labels[consts.Id])
-		userId, _ := strconv.Atoi(x.ObjectMeta.Labels[consts.UserId])
+		id := x.ObjectMeta.Labels[consts.Id]
+		userId := x.ObjectMeta.Labels[consts.UserId]
 		pvcName := x.ObjectMeta.Annotations[consts.Name]
 		limitGb, _ := strconv.Atoi(x.ObjectMeta.Annotations[consts.LimitGb])
 		pvcs = append(pvcs, entity.Pvcs{
-			Id:               uint64(id),
-			UserId:           uint64(userId),
+			Id:               id,
+			UserId:           userId,
 			PvcName:          pvcName,
 			LimitGb:          uint(limitGb),
 			StorageClassName: *x.Spec.StorageClassName,
@@ -52,18 +52,18 @@ func (s *sK8s) GetPvcList(ctx context.Context, uid uint64) ([]entity.Pvcs, error
 	return pvcs, nil
 }
 
-func (s *sK8s) GetPvc(ctx context.Context, id uint64) (*entity.Pvcs, error) {
+func (s *sK8s) GetPvc(ctx context.Context, id string) (*entity.Pvcs, error) {
 	pvcClient := s.clientset.CoreV1().PersistentVolumeClaims(consts.Namespace)
 	pvc, err := pvcClient.Get(ctx, id2pvcName(id), metav1.GetOptions{})
 	if err != nil {
 		return nil, err
 	}
-	userId, _ := strconv.Atoi(pvc.ObjectMeta.Labels[consts.UserId])
+	userId := pvc.ObjectMeta.Labels[consts.UserId]
 	pvcName := pvc.ObjectMeta.Annotations[consts.Name]
 	limitGb, _ := strconv.Atoi(pvc.ObjectMeta.Annotations[consts.LimitGb])
 	return &entity.Pvcs{
-		Id:               uint64(id),
-		UserId:           uint64(userId),
+		Id:               id,
+		UserId:           userId,
 		PvcName:          pvcName,
 		LimitGb:          uint(limitGb),
 		StorageClassName: *pvc.Spec.StorageClassName,
@@ -81,8 +81,8 @@ func (s *sK8s) CreatePvc(ctx context.Context, pvc *entity.Pvcs) error {
 			Name:      id2pvcName(pvc.Id),
 			Namespace: consts.Namespace,
 			Labels: map[string]string{
-				consts.Id:     strconv.Itoa(int(pvc.Id)),
-				consts.UserId: strconv.Itoa(int(pvc.UserId)),
+				consts.Id:     pvc.Id,
+				consts.UserId: pvc.UserId,
 			},
 			Annotations: map[string]string{
 				consts.Name:     pvc.PvcName,
@@ -105,19 +105,18 @@ func (s *sK8s) CreatePvc(ctx context.Context, pvc *entity.Pvcs) error {
 	return err
 }
 
-func (s *sK8s) DeletePvc(ctx context.Context, id uint64) error {
+func (s *sK8s) DeletePvc(ctx context.Context, id string) error {
 	pvcClient := s.clientset.CoreV1().PersistentVolumeClaims(consts.Namespace)
 	return pvcClient.Delete(ctx, id2pvcName(id), metav1.DeleteOptions{})
 }
 
-func id2pvcName(id uint64) string {
-	return "pvc-" + strconv.Itoa(int(id))
+func id2pvcName(id string) string {
+	return "pvc-" + id
 }
 
-func pvcName2id(name string) (uint64, error) {
+func pvcName2id(name string) (string, error) {
 	if len(name) <= 4 || name[:4] != "pvc-" {
-		return 0, gerror.NewCode(gcode.CodeInternalError, "Unknowing pvc name")
+		return "", gerror.NewCode(gcode.CodeInternalError, "Unknowing pvc name")
 	}
-	id, err := strconv.Atoi(name[4:])
-	return uint64(id), err
+	return name[4:], nil
 }

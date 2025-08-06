@@ -9,6 +9,8 @@ import (
 	"educode/internal/dao/internal"
 	"educode/internal/model/do"
 	"educode/internal/model/entity"
+
+	"github.com/google/uuid"
 )
 
 // pvcsDao is the data access object for the table pvcs.
@@ -24,22 +26,26 @@ var (
 
 // Add your custom methods and functionality below.
 
-func (p *pvcsDao) InsertPvc(ctx context.Context, pvc do.Pvcs) (id uint64, err error) {
-	r, err := p.Ctx(ctx).Data(pvc).Insert()
+func (p *pvcsDao) InsertPvc(ctx context.Context, pvc do.Pvcs) (id string, err error) {
+	newUUID, err := uuid.NewRandom()
 	if err != nil {
-		return 0, err
+		return "", err
 	}
-	tmp, err := r.LastInsertId()
-	return uint64(tmp), err
+	pvc.Id = newUUID.String()
+	_, err = p.Ctx(ctx).Data(pvc).Insert()
+	if err != nil {
+		return "", err
+	}
+	return pvc.Id.(string), err
 }
 
-func (p *pvcsDao) GetPvcById(ctx context.Context, id uint64) (pvc *entity.Pvcs, err error) {
+func (p *pvcsDao) GetPvcById(ctx context.Context, id string) (pvc *entity.Pvcs, err error) {
 	pvc = &entity.Pvcs{}
 	err = p.Ctx(ctx).Where(do.Pvcs{Id: id}).Scan(pvc)
 	return
 }
 
-func (p *pvcsDao) DeletePvcById(ctx context.Context, id uint64) error {
+func (p *pvcsDao) DeletePvcById(ctx context.Context, id string) error {
 	_, err := p.Ctx(ctx).Where(do.Pvcs{Id: id}).Delete()
 	return err
 }

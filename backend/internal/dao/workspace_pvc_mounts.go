@@ -6,7 +6,7 @@ import (
 	"educode/internal/model/do"
 	"educode/internal/model/entity"
 
-	"github.com/gogf/gf/v2/errors/gerror"
+	"github.com/google/uuid"
 )
 
 // workspacePvcMountsDao is the data access object for the table workspace_pvc_mounts.
@@ -20,23 +20,25 @@ var (
 	WorkspacePvcMounts = workspacePvcMountsDao{internal.NewWorkspacePvcMountsDao()}
 )
 
-func (d *workspacePvcMountsDao) Insert(ctx context.Context, workspaceId, pvcId uint64, mountPath string) (uint64, error) {
-	res, err := d.Ctx(ctx).Data(do.WorkspacePvcMounts{
+func (d *workspacePvcMountsDao) Insert(ctx context.Context, workspaceId, pvcId string, mountPath string) (string, error) {
+	newUUID, err := uuid.NewRandom()
+	if err != nil {
+		return "", err
+	}
+	mountId := newUUID.String()
+	_, err = d.Ctx(ctx).Data(do.WorkspacePvcMounts{
+		Id:          mountId,
 		WorkspaceId: workspaceId,
 		PvcId:       pvcId,
 		MountPath:   mountPath,
 	}).Insert()
 	if err != nil {
-		return 0, err
+		return "", err
 	}
-	id, err := res.LastInsertId()
-	if err != nil {
-		return 0, gerror.Wrap(err, "This database don't support lastInsertId")
-	}
-	return uint64(id), nil
+	return mountId, nil
 }
 
-func (d *workspacePvcMountsDao) Get(ctx context.Context, mountId uint64) (*entity.WorkspacePvcMounts, error) {
+func (d *workspacePvcMountsDao) Get(ctx context.Context, mountId string) (*entity.WorkspacePvcMounts, error) {
 	res := &entity.WorkspacePvcMounts{}
 	err := d.Ctx(ctx).Where(do.WorkspacePvcMounts{Id: mountId}).Scan(res)
 	return res, err

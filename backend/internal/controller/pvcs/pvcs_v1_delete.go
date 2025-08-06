@@ -17,7 +17,7 @@ func (c *ControllerV1) Delete(ctx context.Context, req *v1.DeleteReq) (res *v1.D
 		return
 	}
 	if pvc.UserId != userId {
-		return nil, gerror.NewCode(gcode.CodeNotAuthorized, "Don't delete other's pvc!")
+		return nil, gerror.NewCode(gcode.CodeNotFound)
 	}
 	return nil, s.Delete(ctx, req.Id, req.Force)
 }

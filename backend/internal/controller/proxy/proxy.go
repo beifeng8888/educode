@@ -8,7 +8,6 @@ import (
 	"net/http"
 	"net/http/httputil"
 	"net/url"
-	"strconv"
 	"sync"
 	"time"
 
@@ -35,15 +34,15 @@ var (
 
 func ProxyServer(r *ghttp.Request) {
 	var (
-		proxyToPath  = "/" + r.GetRouter("path").String()
-		port         = r.GetRouter("port").String()
-		workspaceIdS = r.GetRouter("id").String()
-		targetHost   = "workspace-" + workspaceIdS + "-0." + "workspace-" + workspaceIdS + "." + consts.Namespace + ".svc.cluster.local:" + port
-		ctx          = r.Context()
-		userId       = controller.GetUserIdFromCtx(ctx)
-		key          = strconv.Itoa(int(userId)) + targetHost
+		proxyToPath = "/" + r.GetRouter("path").String()
+		port        = r.GetRouter("port").String()
+		workspaceId = r.GetRouter("id").String()
+		targetHost  = "workspace-" + workspaceId + "-0." + "workspace-" + workspaceId + "." + consts.Namespace + ".svc.cluster.local:" + port
+		ctx         = r.Context()
+		userId      = controller.GetUserIdFromCtx(ctx)
+		key         = userId + targetHost
 	)
-	if userId == 0 {
+	if userId == "" {
 		r.Response.WriteStatusExit(http.StatusForbidden)
 	}
 	v, err := c.Get(ctx, key)
@@ -54,11 +53,7 @@ func ProxyServer(r *ghttp.Request) {
 	if err == nil && !v.IsNil() {
 		ok = v.Bool()
 	} else {
-		workspaceId, err := strconv.Atoi(workspaceIdS)
-		if err != nil {
-			g.Log().Warning(ctx, "get workspaceId error: ", err)
-		}
-		workspace, err := dao.Workspaces.GetWorkspaceById(ctx, uint64(workspaceId))
+		workspace, err := dao.Workspaces.GetWorkspaceById(ctx, workspaceId)
 		if err != nil {
 			g.Log().Warning(ctx, "auth with db error: ", err)
 		} else if workspace == nil {

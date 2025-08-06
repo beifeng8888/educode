@@ -14,20 +14,20 @@ import (
 
 type IK8s interface {
 	// pvc
-	GetPvcList(ctx context.Context, uid uint64) ([]entity.Pvcs, error)
-	GetPvc(ctx context.Context, id uint64) (*entity.Pvcs, error)
+	GetPvcList(ctx context.Context, uid string) ([]entity.Pvcs, error)
+	GetPvc(ctx context.Context, id string) (*entity.Pvcs, error)
 	CreatePvc(ctx context.Context, pvc *entity.Pvcs) error
-	DeletePvc(ctx context.Context, id uint64) error
+	DeletePvc(ctx context.Context, id string) error
 	// workspace
-	GetWorkspaceList(ctx context.Context, uid uint64) ([]entity.Workspaces, error)
-	GetWorkspace(ctx context.Context, id uint64) (*entity.Workspaces, error)
+	GetWorkspaceList(ctx context.Context, uid string) ([]entity.Workspaces, error)
+	GetWorkspace(ctx context.Context, id string) (*entity.Workspaces, error)
 	CreateWorkspace(ctx context.Context, workspace *entity.Workspaces, mounts []entity.WorkspacePvcMounts) error
-	DeleteWorkspace(ctx context.Context, id uint64) error
+	DeleteWorkspace(ctx context.Context, id string) error
 	// mount
-	GetWorkspaceMount(ctx context.Context, id uint64) ([]entity.WorkspacePvcMounts, error)
+	GetWorkspaceMount(ctx context.Context, id string) ([]entity.WorkspacePvcMounts, error)
 	// svc
-	CreateSvc(ctx context.Context, workspaceId uint64) error
-	DeleteSvc(ctx context.Context, workspaceId uint64) error
+	CreateSvc(ctx context.Context, workspaceId string) error
+	DeleteSvc(ctx context.Context, workspaceId string) error
 }
 
 var ins IK8s

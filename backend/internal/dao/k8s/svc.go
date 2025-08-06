@@ -3,13 +3,12 @@ package k8s
 import (
 	"context"
 	"educode/internal/consts"
-	"strconv"
 
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
-func (s *sK8s) CreateSvc(ctx context.Context, workspaceId uint64) error {
+func (s *sK8s) CreateSvc(ctx context.Context, workspaceId string) error {
 	svcClient := s.clientset.CoreV1().Services(consts.Namespace)
 	service := &corev1.Service{
 		ObjectMeta: metav1.ObjectMeta{
@@ -19,7 +18,7 @@ func (s *sK8s) CreateSvc(ctx context.Context, workspaceId uint64) error {
 		Spec: corev1.ServiceSpec{
 			ClusterIP: "None",
 			Selector: map[string]string{
-				consts.Id: strconv.Itoa(int(workspaceId)),
+				consts.Id: workspaceId,
 			},
 		},
 	}
@@ -27,7 +26,7 @@ func (s *sK8s) CreateSvc(ctx context.Context, workspaceId uint64) error {
 	return err
 }
 
-func (s *sK8s) DeleteSvc(ctx context.Context, id uint64) error {
+func (s *sK8s) DeleteSvc(ctx context.Context, id string) error {
 	svcClient := s.clientset.CoreV1().Services(consts.Namespace)
 	return svcClient.Delete(ctx, Id2workspaceName(id), metav1.DeleteOptions{})
 }

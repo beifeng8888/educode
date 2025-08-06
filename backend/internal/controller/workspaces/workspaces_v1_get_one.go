@@ -9,7 +9,6 @@ import (
 	v1 "educode/api/workspaces/v1"
 	"educode/internal/controller"
 	"educode/internal/dao"
-	"educode/internal/service/workspaces"
 )
 
 func (c *ControllerV1) GetOne(ctx context.Context, req *v1.GetOneReq) (res *v1.GetOneRes, err error) {
@@ -21,10 +20,10 @@ func (c *ControllerV1) GetOne(ctx context.Context, req *v1.GetOneReq) (res *v1.G
 		return nil, err
 	}
 	if workspace == nil || userId != workspace.UserId {
-		return nil, gerror.NewCode(gcode.CodeNotFound, "workspace not found")
+		return nil, gerror.NewCode(gcode.CodeNotFound)
 	}
 
-	mounts, err := workspaces.New().GetMountList(ctx, req.Id)
+	mounts, err := s.GetMountList(ctx, req.Id)
 	if err != nil {
 		return nil, err
 	}

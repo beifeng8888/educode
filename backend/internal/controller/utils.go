@@ -7,6 +7,6 @@ import (
 	"github.com/gogf/gf/v2/frame/g"
 )
 
-func GetUserIdFromCtx(ctx context.Context) uint64 {
-	return g.RequestFromCtx(ctx).Session.MustGet(consts.UserId).Uint64()
+func GetUserIdFromCtx(ctx context.Context) string {
+	return g.RequestFromCtx(ctx).Session.MustGet(consts.UserId).String()
 }

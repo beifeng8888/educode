@@ -6,7 +6,7 @@ import (
 	"educode/internal/model/do"
 )
 
-func (u *Users) GetUsername(ctx context.Context, userId uint64) (username string, err error) {
+func (u *Users) GetUsername(ctx context.Context, userId string) (username string, err error) {
 	var user struct {
 		Username string
 	}

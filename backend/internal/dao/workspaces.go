@@ -6,6 +6,8 @@ import (
 	"educode/internal/model/do"
 	"educode/internal/model/entity"
 	"encoding/json"
+
+	"github.com/google/uuid"
 )
 
 // workspacesDao is the data access object for the table workspaces.
@@ -20,28 +22,32 @@ var (
 )
 
 // Add your custom methods and functionality below.
-func (d *workspacesDao) GetWorkspaceByUser(ctx context.Context, userId uint64) ([]entity.Workspaces, error) {
+func (d *workspacesDao) GetWorkspaceByUser(ctx context.Context, userId string) ([]entity.Workspaces, error) {
 	workspace := make([]entity.Workspaces, 0)
 	err := d.Ctx(ctx).Where(d.Columns().UserId, userId).Scan(&workspace)
 	return workspace, err
 }
 
-func (d *workspacesDao) InsertWorkspace(ctx context.Context, data *do.Workspaces) (id uint64, err error) {
-	result, err := d.Ctx(ctx).Data(data).Insert()
+func (d *workspacesDao) InsertWorkspace(ctx context.Context, data *do.Workspaces) (id string, err error) {
+	newUUID, err := uuid.NewRandom()
 	if err != nil {
-		return 0, err
+		return "", err
 	}
-	res, err := result.LastInsertId()
-	return uint64(res), err
+	data.Id = newUUID.String()
+	_, err = d.Ctx(ctx).Data(data).Insert()
+	if err != nil {
+		return "", err
+	}
+	return data.Id.(string), err
 }
 
-func (d *workspacesDao) GetWorkspaceById(ctx context.Context, id uint64) (*entity.Workspaces, error) {
+func (d *workspacesDao) GetWorkspaceById(ctx context.Context, id string) (*entity.Workspaces, error) {
 	var workspace *entity.Workspaces
 	err := d.Ctx(ctx).Where(d.Columns().Id, id).Scan(&workspace)
 	return workspace, err
 }
 
-func (d *workspacesDao) DeleteWorkspaceById(ctx context.Context, id uint64) error {
+func (d *workspacesDao) DeleteWorkspaceById(ctx context.Context, id string) error {
 	_, err := d.Ctx(ctx).Where(d.Columns().Id, id).Delete()
 	return err
 }

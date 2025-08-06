@@ -12,7 +12,7 @@ import (
 	"github.com/gogf/gf/v2/os/gtime"
 )
 
-func (u *Users) Login(ctx context.Context, username, password string) (userId uint64, err error) {
+func (u *Users) Login(ctx context.Context, username, password string) (userId string, err error) {
 	var user *entity.Users
 
 	err = dao.Users.Ctx(ctx).Where(dao.Users.Columns().Username, username).Scan(&user)

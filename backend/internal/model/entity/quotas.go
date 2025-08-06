@@ -10,8 +10,8 @@ import (
 
 // Quotas is the golang structure for table quotas.
 type Quotas struct {
-	Id             uint64      `json:"id"             orm:"id"               description:""`                   //
-	UserId         uint64      `json:"userId"         orm:"user_id"          description:""`                   //
+	Id             string      `json:"id"             orm:"id"               description:""`                   //
+	UserId         string      `json:"userId"         orm:"user_id"          description:""`                   //
 	CpuTotalMilli  uint        `json:"cpuTotalMilli"  orm:"cpu_total_milli"  description:"1000 milli = 1 cpu"` // 1000 milli = 1 cpu
 	CpuUsedMilli   uint        `json:"cpuUsedMilli"   orm:"cpu_used_milli"   description:""`                   //
 	MemoryTotalMb  uint64      `json:"memoryTotalMb"  orm:"memory_total_mb"  description:""`                   //
