@@ -8,7 +8,6 @@ import (
 	"github.com/gogf/gf/v2/net/ghttp"
 	"github.com/gogf/gf/v2/os/gcmd"
 
-	"educode/internal/controller/forwardauth"
 	"educode/internal/controller/health"
 	"educode/internal/controller/proxy"
 	"educode/internal/controller/pvcs"
@@ -62,12 +61,6 @@ var (
 					middleware.AuthBySession,
 				)
 				group.Bind(pvcs.NewV1())
-			})
-			s.Group("/forwardauth", func(group *ghttp.RouterGroup) {
-				group.Middleware(
-					middleware.AuthBySession,
-				)
-				group.Bind(forwardauth.NewV1())
 			})
 			s.BindHandler("/proxy/:id/:port/*path", proxy.ProxyServer)
 			s.Run()
