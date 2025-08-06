@@ -30,13 +30,14 @@ var (
 			k8sdao.Register(k8sdao.New())
 
 			s := g.Server()
-			s.Group("/health", func(group *ghttp.RouterGroup) {
+			apiv1 := s.Group("/api/v1")
+			apiv1.Group("/health", func(group *ghttp.RouterGroup) {
 				group.Middleware(ghttp.MiddlewareHandlerResponse)
 				group.Bind(
 					health.NewV1(),
 				)
 			})
-			s.Group("/users", func(group *ghttp.RouterGroup) {
+			apiv1.Group("/users", func(group *ghttp.RouterGroup) {
 				group.Middleware(ghttp.MiddlewareHandlerResponse)
 				group.Bind(
 					users.NewV1().Login,
@@ -48,14 +49,14 @@ var (
 					users.NewV1().GetQuota,
 				)
 			})
-			s.Group("/workspaces", func(group *ghttp.RouterGroup) {
+			apiv1.Group("/workspaces", func(group *ghttp.RouterGroup) {
 				group.Middleware(
 					ghttp.MiddlewareHandlerResponse,
 					middleware.AuthBySession,
 				)
 				group.Bind(workspaces.NewV1())
 			})
-			s.Group("/pvcs", func(group *ghttp.RouterGroup) {
+			apiv1.Group("/pvcs", func(group *ghttp.RouterGroup) {
 				group.Middleware(
 					ghttp.MiddlewareHandlerResponse,
 					middleware.AuthBySession,
