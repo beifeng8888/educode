@@ -12,7 +12,7 @@ server:
   # swaggerPath: "/swagger"
 
 # Namespace for kubernetes
-namespace: "educode"
+namespace: "test"
 
 # Percentage of request resources
 requestPercent: 0.1

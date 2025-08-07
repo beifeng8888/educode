@@ -36,17 +36,6 @@ const LoginPage = () => {
   };
 
   const handleSubmit = async (values) => {
-    //暂时保留一个硬编码账号 方便测试
-    if (
-      loginType === 'account' && 
-      values.username === 'admin' && 
-      values.password === '123456'
-    ) {
-      localStorage.setItem('isLoggedIn', 'true');
-      navigate('/workspace');
-      return;
-    }
-    
     if (loginType === 'account') {
       try {
         //构建查询字符串（username=xxx&password=xxx）
@@ -54,7 +43,7 @@ const LoginPage = () => {
         params.append('username', values.username);
         params.append('password', values.password);
 
-        const response = await fetch(`http://localhost:8000/users?${params.toString()}`, {
+        const response = await fetch(`/apis/api/v1/users?${params.toString()}`, {
           method: 'GET',
           headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
