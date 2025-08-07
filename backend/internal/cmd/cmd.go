@@ -31,6 +31,7 @@ var (
 
 			s := g.Server()
 			apiv1 := s.Group("/api/v1")
+			apiv1.Middleware(middleware.CORS)
 			apiv1.Group("/health", func(group *ghttp.RouterGroup) {
 				group.Middleware(ghttp.MiddlewareHandlerResponse)
 				group.Bind(
@@ -63,6 +64,7 @@ var (
 				)
 				group.Bind(pvcs.NewV1())
 			})
+			s.BindMiddleware("/proxy/*", ghttp.MiddlewareCORS)
 			s.BindHandler("/proxy/:id/:port/*path", proxy.ProxyServer)
 			s.Run()
 			return nil

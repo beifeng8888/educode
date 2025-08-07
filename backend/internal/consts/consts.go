@@ -9,6 +9,15 @@ import (
 var (
 	Namespace      = g.Cfg().MustGet(context.TODO(), "namespace").String()
 	RequestPercent = g.Cfg().MustGet(context.TODO(), "requestPercent").Float64()
+	AllowDomain    = func() []string {
+		domains := g.Cfg().MustGet(context.TODO(), "cros.allowDomain").Slice()
+		res := make([]string, len(domains))
+		for idx, domain := range domains {
+			res[idx] = domain.(string)
+		}
+		g.Log().Info(context.TODO(), "AllowDomains: ", res)
+		return res
+	}()
 )
 
 // metadata

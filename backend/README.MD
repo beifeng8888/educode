@@ -17,6 +17,11 @@ namespace: "educode"
 # Percentage of request resources
 requestPercent: 0.1
 
+# CROS
+cros:
+  allowDomain:
+  - localhost
+
 # https://goframe.org/docs/core/glog-config
 logger:
   level : "ERRO"
