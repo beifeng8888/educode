@@ -580,16 +580,14 @@ const CopilotDemo = () => {
           <div className={workareaStyles.bodyContent}>
             <iframe
               src={codeServerUrl}
-              credentials="include"
               height="100%"
               width="100%"
               style={{ border: 'none', borderRadius: '12px' }}
-              sandbox="allow-scripts allow-popups allow-forms"
+              sandbox="allow-scripts allow-popups allow-forms allow-same-origin"
               allow="clipboard-read;clipboard-write"
               data-communication="postmessage"
               referrerPolicy="strict-origin-when-cross-origin"
               loading="eager"
-              
             />
           </div>
         </div>
