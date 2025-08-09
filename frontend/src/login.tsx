@@ -43,7 +43,7 @@ const LoginPage = () => {
         params.append('username', values.username);
         params.append('password', values.password);
 
-        const response = await fetch(`/apis/api/v1/users?${params.toString()}`, {
+        const response = await fetch(`/api/v1/users?${params.toString()}`, {
           method: 'GET',
           headers: {
             'Content-Type': 'application/x-www-form-urlencoded',

@@ -1,26 +1,17 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
 
-// https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
   server: {
-    proxy: {
-      '/apis': {
-        target: 'http://172.16.18.2:31518',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/apis/, ''),
-        configure: (proxy) => {
-          proxy.on('proxyReq', (req) => {
-            console.log('Proxy Request:', req.path)
-          })
-          
-        },
-        headers:{
-          'X-Forwarded-Proto': 'https',
-          'X-Educode-Env': 'dev'
-        },
-      }
-    }
-  }
-})
+    host: '0.0.0.0', // 允许所有 IP 访问（关键！）
+    port: 5173,
+    strictPort: true, // 如果端口被占用则报错
+    allowedHosts: [  // 正确的放置位置
+      'host.containers.internal',
+      'host.docker.internal',  // 如果用 Docker
+      'localhost',
+      '192.168.0.100',        // 宿主机 IP
+    ],
+  },
+});

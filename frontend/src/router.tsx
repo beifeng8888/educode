@@ -22,7 +22,7 @@ async function checkAuthStatus(): Promise<boolean> {
   }
 
   try {
-    const response = await fetch("/apis/api/v1/users/whoami", {
+    const response = await fetch("/api/v1/users/whoami", {
       method: "GET",
       credentials: "include",
     });

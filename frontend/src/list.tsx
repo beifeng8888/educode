@@ -48,7 +48,7 @@ const ContainerList = ({ containers, setContainers }: ContainerListProps) => {
 
   const fetchContainers = async () => {
     try {
-      const response = await fetch('/apis/api/v1/workspaces', {
+      const response = await fetch('/api/v1/workspaces', {
         method: 'GET',
         credentials: 'include',
       });
@@ -74,7 +74,7 @@ const ContainerList = ({ containers, setContainers }: ContainerListProps) => {
 
   const startContainer = async (id: string) => {
     try {
-      const response = await fetch(`/apis/api/v1/workspaces/${id}/start`, {
+      const response = await fetch(`/api/v1/workspaces/${id}/start`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
@@ -98,7 +98,7 @@ const ContainerList = ({ containers, setContainers }: ContainerListProps) => {
 
   const stopContainer = async (id: string) => {
     try {
-      const response = await fetch(`/apis/api/v1/workspaces/${id}/stop`, {
+      const response = await fetch(`/api/v1/workspaces/${id}/stop`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
@@ -126,7 +126,7 @@ const ContainerList = ({ containers, setContainers }: ContainerListProps) => {
         container.id === id ? { ...container, status: "restarting" } : container
       ));
 
-      const response = await fetch(`/apis/api/v1/workspaces/${id}/restart`, {
+      const response = await fetch(`/api/v1/workspaces/${id}/restart`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
@@ -153,7 +153,7 @@ const ContainerList = ({ containers, setContainers }: ContainerListProps) => {
 
   const deleteContainer = async (id: string) => {
     try {
-      const response = await fetch(`/apis/api/v1/workspaces/${id}`, {
+      const response = await fetch(`/api/v1/workspaces/${id}`, {
         method: 'DELETE',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
@@ -175,7 +175,7 @@ const ContainerList = ({ containers, setContainers }: ContainerListProps) => {
 
   const updateContainer = async (id: string, key: keyof ContainerInfo, value: any) => {
     try {
-      const response = await fetch(`/apis/api/v1/workspaces/${id}`, {
+      const response = await fetch(`/api/v1/workspaces/${id}`, {
         method: 'PUT',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
@@ -222,7 +222,7 @@ const ContainerList = ({ containers, setContainers }: ContainerListProps) => {
         ]
       };
 
-      const response = await fetch('/apis/api/v1/workspaces', {
+      const response = await fetch('/api/v1/workspaces', {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },

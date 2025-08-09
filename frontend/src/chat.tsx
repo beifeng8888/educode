@@ -524,7 +524,7 @@ const useWorkareaStyle = createStyles(({ token, css }) => {
     `,
     workareaBody: css`
       flex: 1;
-      padding: 4px;
+      padding: 0px;
       background: ${token.colorBgLayout};
       min-height: 0;
     `,
@@ -532,7 +532,7 @@ const useWorkareaStyle = createStyles(({ token, css }) => {
       overflow: auto;
       height: 100%;
       background: ${token.colorBgContainer};
-      border-radius: 12px;
+      border-radius: 0px;
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
       border: 1px solid ${token.colorBorderSecondary};
     `,
@@ -547,7 +547,7 @@ const CopilotDemo = () => {
   const { styles: workareaStyles } = useWorkareaStyle();
   const { id: containerId } = useParams(); 
   const [copilotOpen, setCopilotOpen] = useState(true);
-  const codeServerUrl = `/apis/proxy/${containerId}/8080/`;
+  const codeServerUrl = `/proxy/${containerId}/8080/`;
 
   return (
     <div className={workareaStyles.copilotWrapper}>
@@ -575,7 +575,7 @@ const CopilotDemo = () => {
         
         <div
           className={workareaStyles.workareaBody}
-          style={{ margin: copilotOpen ? 16 : '16px 48px' }}
+          style={{ margin: copilotOpen ? 0 : '0px 0px' }}
         >
           <div className={workareaStyles.bodyContent}>
             <iframe
@@ -583,10 +583,14 @@ const CopilotDemo = () => {
               height="100%"
               width="100%"
               style={{ border: 'none', borderRadius: '12px' }}
+<<<<<<< HEAD
               sandbox="allow-scripts allow-popups allow-forms allow-same-origin"
+=======
+              //sandbox="allow-scripts allow-popups allow-forms"
+>>>>>>> 6dfdab7 (add APIs for modifying container name and description)
               allow="clipboard-read;clipboard-write"
               data-communication="postmessage"
-              referrerPolicy="strict-origin-when-cross-origin"
+              referrerPolicy="no-referrer-when-downgrade"
               loading="eager"
             />
           </div>

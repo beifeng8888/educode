@@ -33,7 +33,7 @@ const CodeLab = () => {
   //获取当前用户名
   const fetchCurrentUser = async () => {
     try {
-      const response = await fetch('/apis/api/v1/users/whoami', {
+      const response = await fetch('/api/v1/users/whoami', {
         method: 'GET',
         credentials: 'include',
         headers: {
@@ -64,7 +64,7 @@ const CodeLab = () => {
   const fetchContainers = async () => {
     setLoading(true);
     try {
-      const response = await fetch('/apis/api/v1/workspaces', {
+      const response = await fetch('/api/v1/workspaces', {
         method: 'GET',
         credentials: 'include',
         headers: {

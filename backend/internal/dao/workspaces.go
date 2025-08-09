@@ -65,3 +65,20 @@ func Map2env(m map[string]string) (string, error) {
 	}
 	return string(str), err
 }
+
+
+func (d *workspacesDao) UpdateName(ctx context.Context, id string, name string) error {
+	_, err := d.Ctx(ctx).
+		Where(d.Columns().Id, id).
+		Data(do.Workspaces{WorkspaceName: name}).
+		Update()
+	return err
+}
+
+func (d *workspacesDao) UpdateDescription(ctx context.Context, id string, description string) error {
+	_, err := d.Ctx(ctx).
+		Where(d.Columns().Id, id).
+		Data(do.Workspaces{Description: description}).
+		Update()
+	return err
+}
