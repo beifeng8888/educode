@@ -75,9 +75,24 @@ func ProxyServer(r *ghttp.Request) {
 	} else {
 		targetURL, _ := url.Parse("http://" + targetHost)
 		newProxy := httputil.NewSingleHostReverseProxy(targetURL)
-
+		origDirector := newProxy.Director
 		newProxy.Transport = proxyTransport
+		newProxy.Director = func(req *http.Request) {
+			origDirector(req)
 
+			cookies := req.Cookies()
+
+			req.Header.Del("Origin")
+			req.Header.Del("Access-Control-Request-Method")
+			req.Header.Del("Access-Control-Request-Headers")
+			req.Header.Del("Cookie")
+
+			for _, cookie := range cookies {
+				if cookie.Name != "gfsessionid" {
+					req.AddCookie(cookie)
+				}
+			}
+		}
 		p, _ = proxyCache.LoadOrStore(targetHost, newProxy)
 		proxy = newProxy
 	}
