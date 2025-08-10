@@ -5,6 +5,7 @@ import (
 
 	"github.com/gogf/gf/v2/crypto/gmd5"
 	"github.com/gogf/gf/v2/errors/gerror"
+	"github.com/google/uuid"
 
 	"educode/internal/dao"
 	"educode/internal/model/do"
@@ -16,6 +17,7 @@ func (u *Users) Register(ctx context.Context, username, password string) (err er
 	}
 
 	_, err = dao.Users.Ctx(ctx).Data(do.Users{
+		Id:           uuid.NewString(),
 		Username:     username,
 		PasswordHash: gmd5.MustEncryptString(password),
 	}).Insert()
