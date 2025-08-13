@@ -173,30 +173,38 @@ const ContainerList = ({ containers, setContainers }: ContainerListProps) => {
     }
   };
 
-  const updateContainer = async (id: string, key: keyof ContainerInfo, value: any) => {
-    try {
-      const response = await fetch(`/api/v1/workspaces/${id}`, {
-        method: 'PUT',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ [key]: value }),
-      });
+const updateContainer = async (id: string, key: keyof ContainerInfo, value: any) => {
+  try {
+    // 根据字段类型选择API端点
+    const endpoint = key === 'name' 
+      ? `/api/v1/workspaces/${id}/name` 
+      : `/api/v1/workspaces/${id}/description`;
 
-      if (!response.ok) throw new Error('更新失败');
-      const data = await response.json();
-      if (data.code === 0) {
-        setContainers(containers.map(container =>
-          container.id === id ? { ...container, [key]: value } : container
-        ));
-        message.success('容器信息已更新');
-      } else {
-        message.error(data.message || '更新失败');
-      }
-    } catch (error) {
-      console.error('更新容器错误:', error);
-      message.error('更新容器信息失败');
+    // 构造符合后端结构的请求体
+    const body = key === 'name'
+      ? { id, WorkspaceName: value }  // 对应UpdateNameReq
+      : { id, Description: value };   // 对应UpdateDesReq
+
+    const response = await fetch(endpoint, {
+      method: 'PUT',
+      credentials: 'include',
+      headers: { 
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify(body)
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(error.message || `HTTP ${response.status}`);
     }
-  };
+    return await response.json();
+  } catch (error) {
+    console.error(`更新${key}失败:`, error);
+    throw error;
+  }
+};
 
   const addNewContainer = async () => {
     try {

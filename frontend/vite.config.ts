@@ -11,7 +11,9 @@ export default defineConfig({
       'host.containers.internal',
       'host.docker.internal',  // 如果用 Docker
       'localhost',
-      '192.168.0.100',        // 宿主机 IP
+      '192.168.0.100', 
+      '192.168.0.104',   
+           // 宿主机 IP
     ],
   },
 });

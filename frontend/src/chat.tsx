@@ -42,51 +42,53 @@ type BubbleDataType = {
 const MOCK_SESSION_LIST = [
   {
     key: '5',
-    label: 'New session',
-    group: 'Today',
+    label: '新会话',
+    group: '今天',
   },
   {
     key: '4',
-    label: 'What has Ant Design X upgraded?',
-    group: 'Today',
+    label: 'TypeScript 5.0有哪些新特性？',
+    group: '今天',
   },
   {
     key: '3',
-    label: 'New AGI Hybrid Interface',
-    group: 'Today',
+    label: 'TypeScript泛型的使用场景',
+    group: '今天',
   },
   {
     key: '2',
-    label: 'How to quickly install and import components?',
-    group: 'Yesterday',
+    label: '如何配置TypeScript项目？',
+    group: '昨天',
   },
   {
     key: '1',
-    label: 'What is Ant Design X?',
-    group: 'Yesterday',
+    label: 'TypeScript和JavaScript的区别',
+    group: '昨天',
   },
 ];
+
 const MOCK_SUGGESTIONS = [
-  { label: 'Write a report', value: 'report' },
-  { label: 'Draw a picture', value: 'draw' },
+  { label: '写一个TypeScript函数', value: 'function' },
+  { label: '解释TypeScript接口', value: 'interface' },
   {
-    label: 'Check some knowledge',
-    value: 'knowledge',
+    label: 'TypeScript高级特性',
+    value: 'advanced',
     icon: <OpenAIFilled />,
     children: [
-      { label: 'About React', value: 'react' },
-      { label: 'About Ant Design', value: 'antd' },
+      { label: '装饰器', value: 'decorator' },
+      { label: '命名空间', value: 'namespace' },
     ],
   },
 ];
-const MOCK_QUESTIONS = [
-  'What has Ant Design X upgraded?',
-  'What components are in Ant Design X?',
-  'How to quickly install and import components?',
-];
-const AGENT_PLACEHOLDER = 'Generating content, please wait...';
 
-// Copilot 组件样式保持不变
+const MOCK_QUESTIONS = [
+  'TypeScript 5.0有哪些新特性？',
+  '如何配置tsconfig.json？',
+  'TypeScript泛型的最佳实践',
+];
+
+const AGENT_PLACEHOLDER = '正在生成相关内容，请稍候...';
+
 const useCopilotStyle = createStyles(({ token, css }) => {
   return {
     copilotChat: css`
@@ -182,12 +184,12 @@ const Copilot = (props: CopilotProps) => {
     requestFallback: (_, { error }) => {
       if (error.name === 'AbortError') {
         return {
-          content: 'Request is aborted',
+          content: '请求已中止',
           role: 'assistant',
         };
       }
       return {
-        content: 'Request failed, please try again!',
+        content: '请求失败，请重试！',
         role: 'assistant',
       };
     },
@@ -235,7 +237,7 @@ const Copilot = (props: CopilotProps) => {
       message: { content: val, role: 'user' },
     });
 
-    if (sessionList.find((i) => i.key === curSession)?.label === 'New session') {
+    if (sessionList.find((i) => i.key === curSession)?.label === '新会话') {
       setSessionList(
         sessionList.map((i) => (i.key !== curSession ? i : { ...i, label: val?.slice(0, 20) })),
       );
@@ -251,7 +253,7 @@ const Copilot = (props: CopilotProps) => {
 
   const chatHeader = (
     <div className={styles.chatHeader}>
-      <div className={styles.headerTitle}>✨ AI Copilot</div>
+      <div className={styles.headerTitle}>✨ Copilot</div>
       <Space size={0}>
         <Button
           type="text"
@@ -259,7 +261,7 @@ const Copilot = (props: CopilotProps) => {
           onClick={() => {
             if (agent.isRequesting()) {
               message.error(
-                'Message is Requesting, you can create a new conversation after request done or abort it right now...',
+                '请求正在进行中，您可以在请求完成后创建新会话或立即中止...',
               );
               return;
             }
@@ -269,14 +271,14 @@ const Copilot = (props: CopilotProps) => {
               abortController.current?.abort();
               setTimeout(() => {
                 setSessionList([
-                  { key: timeNow, label: 'New session', group: 'Today' },
+                  { key: timeNow, label: '新会话', group: '今天' },
                   ...sessionList,
                 ]);
                 setCurSession(timeNow);
                 setMessages([]);
               }, 100);
             } else {
-              message.error('It is now a new conversation.');
+              message.error('这已经是一个新会话了。');
             }
           }}
           className={styles.headerButton}
@@ -287,7 +289,7 @@ const Copilot = (props: CopilotProps) => {
           content={
             <Conversations
               items={sessionList?.map((i) =>
-                i.key === curSession ? { ...i, label: `[current] ${i.label}` } : i,
+                i.key === curSession ? { ...i, label: `[当前] ${i.label}` } : i,
               )}
               activeKey={curSession}
               groupable
@@ -352,7 +354,7 @@ const Copilot = (props: CopilotProps) => {
         <>
           <Prompts
             vertical
-            title="I can help："
+            title="我可以帮助您解决以下问题："
             items={MOCK_QUESTIONS.map((i) => ({ key: i, description: i }))}
             onItemClick={(info) => handleUserSubmit(info?.data?.description as string)}
             style={{
@@ -369,7 +371,7 @@ const Copilot = (props: CopilotProps) => {
 
   const sendHeader = (
     <Sender.Header
-      title="Upload File"
+      title="上传文件"
       styles={{ content: { padding: 0 } }}
       open={attachmentsOpen}
       onOpenChange={setAttachmentsOpen}
@@ -382,11 +384,11 @@ const Copilot = (props: CopilotProps) => {
         onChange={({ fileList }) => setFiles(fileList)}
         placeholder={(type) =>
           type === 'drop'
-            ? { title: 'Drop file here' }
+            ? { title: '拖放.ts文件到这里' }
             : {
                 icon: <CloudUploadOutlined />,
-                title: 'Upload files',
-                description: 'Click or drag files to this area to upload',
+                title: '上传TypeScript文件',
+                description: '点击或拖拽.ts文件到此处上传',
               }
         }
       />
@@ -398,17 +400,17 @@ const Copilot = (props: CopilotProps) => {
       <div className={styles.sendAction}>
         <Button
           icon={<ScheduleOutlined />}
-          onClick={() => handleUserSubmit('What has Ant Design X upgraded?')}
+          onClick={() => handleUserSubmit('TypeScript 5.0有哪些新特性？')}
         >
-          Upgrades
+          新特性
         </Button>
         <Button
           icon={<ProductOutlined />}
-          onClick={() => handleUserSubmit('What component assets are available in Ant Design X?')}
+          onClick={() => handleUserSubmit('如何配置tsconfig.json？')}
         >
-          Components
+          配置指南
         </Button>
-        <Button icon={<AppstoreAddOutlined />}>More</Button>
+        <Button icon={<AppstoreAddOutlined />}>更多问题</Button>
       </div>
 
       <Suggestion items={MOCK_SUGGESTIONS} onSelect={(itemVal) => setInputValue(`[${itemVal}]:`)}>
@@ -428,7 +430,7 @@ const Copilot = (props: CopilotProps) => {
               abortController.current?.abort();
             }}
             allowSpeech
-            placeholder="Ask or input / use skills"
+            placeholder="输入问题"
             onKeyDown={onKeyDown}
             header={sendHeader}
             prefix={
@@ -472,7 +474,6 @@ const Copilot = (props: CopilotProps) => {
   );
 };
 
-// 只优化工作区样式
 const useWorkareaStyle = createStyles(({ token, css }) => {
   return {
     copilotWrapper: css`
@@ -480,14 +481,17 @@ const useWorkareaStyle = createStyles(({ token, css }) => {
       height: 100vh;
       display: flex;
       background: ${token.colorBgLayout};
+      overflow: hidden;  // 新增：防止外层滚动
     `,
     workarea: css`
       flex: 1;
       display: flex;
       flex-direction: column;
+      overflow: hidden;  // 新增：防止内容溢出
     `,
     workareaHeader: css`
       height: 52px;
+      min-height: 52px;  // 新增：固定高度
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -527,14 +531,15 @@ const useWorkareaStyle = createStyles(({ token, css }) => {
       padding: 0px;
       background: ${token.colorBgLayout};
       min-height: 0;
+      overflow: hidden;  // 新增：防止内容区滚动
     `,
     bodyContent: css`
-      overflow: auto;
       height: 100%;
       background: ${token.colorBgContainer};
       border-radius: 0px;
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
       border: 1px solid ${token.colorBorderSecondary};
+      overflow: hidden;  // 修改：隐藏内部滚动条
     `,
     bodyText: css`
       color: ${token.colorText};
@@ -545,7 +550,7 @@ const useWorkareaStyle = createStyles(({ token, css }) => {
 
 const CopilotDemo = () => {
   const { styles: workareaStyles } = useWorkareaStyle();
-  const { id: containerId } = useParams(); 
+  const { id: containerId } = useParams();
   const [copilotOpen, setCopilotOpen] = useState(true);
   const codeServerUrl = `/proxy/${containerId}/8080/`;
 
@@ -573,21 +578,16 @@ const CopilotDemo = () => {
           )}
         </div>
         
-        <div
-          className={workareaStyles.workareaBody}
-          style={{ margin: copilotOpen ? 0 : '0px 0px' }}
-        >
+        <div className={workareaStyles.workareaBody}>
           <div className={workareaStyles.bodyContent}>
             <iframe
               src={codeServerUrl}
               height="100%"
               width="100%"
-              style={{ border: 'none', borderRadius: '12px' }}
-<<<<<<< HEAD
-              sandbox="allow-scripts allow-popups allow-forms allow-same-origin"
-=======
-              //sandbox="allow-scripts allow-popups allow-forms"
->>>>>>> 6dfdab7 (add APIs for modifying container name and description)
+              style={{ 
+                border: 'none',
+                overflow: 'hidden'  // 新增：隐藏 iframe 内部滚动条
+              }}
               allow="clipboard-read;clipboard-write"
               data-communication="postmessage"
               referrerPolicy="no-referrer-when-downgrade"
