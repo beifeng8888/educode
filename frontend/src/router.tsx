@@ -56,7 +56,17 @@ export const router = createBrowserRouter([
   {
     path: "/",
     element: <CopilotDemo />,
-    loader: authLoader,
+    loader: async ({ params }) => {
+      const authResult = await authLoader();
+      if (authResult) return authResult;
+      
+      if (!params.id) {
+        return redirect("/workspace");
+      }else{
+        return redirect("/login");
+      }
+      return { containerId: params.id };
+    }
   },
   {
     path: "/workspace",
