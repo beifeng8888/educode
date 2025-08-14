@@ -383,3 +383,64 @@ body {
 .action-button:hover {
   opacity: 0.8;
 }
+
+.codelab-header {
+  display: flex;
+  justify-content: space-between; /* 保持左右两大块分离 */
+  align-items: center;
+  padding: 0 24px;
+  height: 64px;
+  background-color: #fff;
+  box-shadow: 0 1px 4px rgba(0, 21, 41, 0.08);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+/* 左侧主导航区 */
+.header-main-nav {
+  display: flex;
+  flex:1;
+  align-items: center;
+}
+
+.header-center {
+  flex:1;
+  min-width: 0;
+  margin-left: 24px; 
+}
+
+.header-menu.ant-menu-horizontal {
+  border-bottom: none;
+  line-height: 62px; 
+  font-size: 15px;
+}
+
+.header-menu .ant-menu-item,
+.header-menu .ant-menu-submenu {
+    padding: 0 16px; /* 菜单项的水平间距 */
+}
+
+
+.header-left .logo-text {
+  font-size: 18px;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.85);
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+}
+
+.submenu-title-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* 确保箭头在菜单项激活时颜色也跟随变化 */
+.ant-menu-submenu-open .submenu-title-wrapper,
+.ant-menu-submenu:hover .submenu-title-wrapper {
+    color: var(--primary-color);
+}

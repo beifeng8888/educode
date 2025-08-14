@@ -12,15 +12,15 @@ import {
 } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import { 
-  PlusOutlined,
-  PlayCircleOutlined,    // 启动
-  StopOutlined,         // 停止
-  RedoOutlined,       // 重启
-  CodeOutlined,       // 进入
-  DeleteOutlined,      // 删除
+  //PlusOutlined,
+  PlayCircleOutlined,
+  StopOutlined,
+  RedoOutlined,
+  CodeOutlined,
+  DeleteOutlined,
   ExclamationCircleOutlined
 } from '@ant-design/icons';
-import { useRef, useEffect, useState } from 'react';
+import { useRef, useEffect } from 'react';
 
 const { Text } = Typography;
 
@@ -68,7 +68,6 @@ const ContainerList = ({ containers, setContainers }: ContainerListProps) => {
       }
     } catch (error) {
       console.error('获取列表错误:', error);
-      message.error('刷新列表失败');
     }
   };
 
@@ -140,13 +139,13 @@ const ContainerList = ({ containers, setContainers }: ContainerListProps) => {
         ));
         message.success('容器已重启');
       } else {
-        setContainers(containers.map(container =>
-          container.id === id ? { ...container, status: "running" } : container
-        ));
+        // 如果失败，状态应该恢复
+        await fetchContainers();
         message.error(data.message || '重启失败');
       }
     } catch (error) {
       console.error('重启容器错误:', error);
+      await fetchContainers(); // 确保状态同步
       message.error('重启容器失败');
     }
   };
@@ -173,104 +172,52 @@ const ContainerList = ({ containers, setContainers }: ContainerListProps) => {
     }
   };
 
-const updateContainer = async (id: string, key: keyof ContainerInfo, value: any) => {
-  try {
-    // 根据字段类型选择API端点
-    const endpoint = key === 'name' 
-      ? `/api/v1/workspaces/${id}/name` 
-      : `/api/v1/workspaces/${id}/description`;
-
-    // 构造符合后端结构的请求体
-    const body = key === 'name'
-      ? { id, WorkspaceName: value }  // 对应UpdateNameReq
-      : { id, Description: value };   // 对应UpdateDesReq
-
-    const response = await fetch(endpoint, {
-      method: 'PUT',
-      credentials: 'include',
-      headers: { 
-        'Content-Type': 'application/json',
-        'Accept': 'application/json'
-      },
-      body: JSON.stringify(body)
-    });
-
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({}));
-      throw new Error(error.message || `HTTP ${response.status}`);
-    }
-    return await response.json();
-  } catch (error) {
-    console.error(`更新${key}失败:`, error);
-    throw error;
-  }
-};
-
-  const addNewContainer = async () => {
+  const updateContainer = async (id: string, key: keyof ContainerInfo, value: any) => {
     try {
-      const pvcName = `pvc-${Date.now()}`;
-      
-      const newContainerData = {
-        workspaceName: `新容器 ${containers.length + 1}`,
-        image: "harbor.internal.115lab.club/workshop/codeserver:v2.0",
-        resourceCpuMilli: 1000,
-        resourceMemoryMb: 1024,
-        resourceStorageGb: 8,
-        envs: { "CODE_WORKDIR": "/home/ubuntu/meow" },
-        description: "新创建的容器",
-        pvcs: [
-          {
-            create: true,
-            pvcName: pvcName,
-            limitGb: 1,
-            storageClassName: "openebs-hostpath",
-            accessMode: "ReadWriteOnce",
-            mountPath: "/home/ubuntu/meow"
-          }
-        ]
-      };
+      const endpoint = key === 'name' 
+        ? `/api/v1/workspaces/${id}/name` 
+        : `/api/v1/workspaces/${id}/description`;
+      const body = key === 'name'
+        ? { id, WorkspaceName: value }
+        : { id, Description: value };
 
-      const response = await fetch('/api/v1/workspaces', {
-        method: 'POST',
+      const response = await fetch(endpoint, {
+        method: 'PUT',
         credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(newContainerData),
+        headers: { 
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify(body)
       });
-
-      if (!response.ok) throw new Error('创建失败');
-      const data = await response.json();
-      if (data.code === 0 && data.data) {
-        fetchContainers();
-        message.success('新容器已添加');
-      } else {
-        message.error(data.message || '创建容器失败');
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({}));
+        throw new Error(error.message || `HTTP ${response.status}`);
       }
+      return await response.json();
     } catch (error) {
-      console.error('添加容器错误:', error);
-      message.error('添加新容器失败');
+      console.error(`更新${key}失败:`, error);
+      throw error;
     }
   };
 
   const calculateTimeAgo = (timestamp?: string) => {
     if (!timestamp) return '从未运行';
-    
     const now = new Date();
     const lastRun = new Date(timestamp);
     const diffMs = now.getTime() - lastRun.getTime();
     const diffMins = Math.floor(diffMs / (1000 * 60));
-    
     if (diffMins < 1) return '刚刚';
     if (diffMins < 60) return `${diffMins}分钟前`;
-    
     const diffHours = Math.floor(diffMins / 60);
     if (diffHours < 24) return `${diffHours}小时前`;
-    
     const diffDays = Math.floor(diffHours / 24);
     return `${diffDays}天前`;
   };
 
   useEffect(() => {
-    fetchContainers();
+    // 初次加载由父组件(CodeLab.tsx)负责，这里可以避免重复请求
+    // 但定时轮询刷新状态的逻辑保留
     pollTimer.current = setInterval(fetchContainers, 30000);
     return () => {
       if (pollTimer.current) {
@@ -295,13 +242,15 @@ const updateContainer = async (id: string, key: keyof ContainerInfo, value: any)
         marginBottom: 16 
       }}>
         <Text strong style={{ fontSize: 20 }}>工作空间列表</Text>
+        {/*
         <Button 
           type="primary" 
           icon={<PlusOutlined />}
-          onClick={addNewContainer}
+          onClick={addNewContainer} // 这个addNewContainer是本文件内未使用的旧函数
         >
           新建工作空间
         </Button>
+        */}
       </div>
       
       {containers.length === 0 ? (
@@ -309,9 +258,11 @@ const updateContainer = async (id: string, key: keyof ContainerInfo, value: any)
           image={Empty.PRESENTED_IMAGE_SIMPLE}
           description="暂无工作空间"
         >
+          {/*
           <Button type="primary" icon={<PlusOutlined />} onClick={addNewContainer}>
             创建第一个工作空间
           </Button>
+          */}
         </Empty>
       ) : (
         <div className="containers-grid" style={{ 
@@ -319,10 +270,7 @@ const updateContainer = async (id: string, key: keyof ContainerInfo, value: any)
           gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
           gap: 16
         }}>
-          {containers.map(container => {
-            const lastRunAgo = calculateTimeAgo(container.lastRunAt);
-            
-            return (
+          {containers.map(container => (
               <div key={container.id} className="container-card" style={{ 
                 background: '#fff',
                 borderRadius: 8,
@@ -336,8 +284,9 @@ const updateContainer = async (id: string, key: keyof ContainerInfo, value: any)
                   dataSource={container}
                   style={{ padding: 16 }}
                   editable={{
-                    onSave: async (keypath, newInfo, originRow) => {
-                      await updateContainer(container.id, keypath as keyof ContainerInfo, newInfo[keypath]);
+                    onSave: async (keypath, newInfo) => {
+                      await updateContainer(container.id, keypath as keyof ContainerInfo, newInfo[keypath as keyof ContainerInfo]);
+                      setContainers(containers.map(c => c.id === container.id ? { ...c, [keypath]: newInfo[keypath] } : c));
                       return true;
                     }
                   }}
@@ -423,7 +372,6 @@ const updateContainer = async (id: string, key: keyof ContainerInfo, value: any)
                     copyable
                     editable={false}
                   />
-                  
                   <ProDescriptions.Item
                     label="名称"
                     dataIndex="name"
@@ -446,7 +394,6 @@ const updateContainer = async (id: string, key: keyof ContainerInfo, value: any)
                       </Tooltip>
                     )}
                   />
-                  
                   <ProDescriptions.Item
                     label="状态"
                     dataIndex="status"
@@ -457,21 +404,18 @@ const updateContainer = async (id: string, key: keyof ContainerInfo, value: any)
                       </Tag>
                     )}
                   />
-                  
                   <ProDescriptions.Item
                     label="创建时间"
                     dataIndex="createdAt"
                     valueType="dateTime"
                     editable={false}
                   />
-                  
                   <ProDescriptions.Item
                     label="上次运行时间"
                     dataIndex="lastRunAt"
-                    render={() => <Tag color={lastRunAgo === '从未运行' ? 'orange' : 'geekblue'}>{lastRunAgo}</Tag>}
+                    render={() => <Tag color={calculateTimeAgo(container.lastRunAt) === '从未运行' ? 'orange' : 'geekblue'}>{calculateTimeAgo(container.lastRunAt)}</Tag>}
                     editable={false}
                   />
-                  
                   <ProDescriptions.Item
                     label="描述"
                     dataIndex="description"
@@ -496,8 +440,7 @@ const updateContainer = async (id: string, key: keyof ContainerInfo, value: any)
                   />
                 </ProDescriptions>
               </div>
-            );
-          })}
+            ))}
         </div>
       )}
     </div>
