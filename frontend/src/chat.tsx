@@ -21,7 +21,7 @@ import {
   Prompts,
   Sender,
   Suggestion,
-  Welcome,
+  //Welcome,
   useXAgent,
   useXChat,
 } from '@ant-design/x';
@@ -31,7 +31,7 @@ import type { GetProp, GetRef } from 'antd/lib';
 import { createStyles } from 'antd-style';
 import dayjs from 'dayjs';
 import { useEffect, useRef, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+//import { useLocation } from 'react-router-dom';
 import { useParams } from 'react-router-dom';
 
 type BubbleDataType = {

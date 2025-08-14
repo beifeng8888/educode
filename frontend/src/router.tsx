@@ -40,6 +40,12 @@ async function checkAuthStatus(): Promise<boolean> {
   }
 }
 
+export function invalidateAuthCache() {
+  console.log("Authentication cache invalidated.");
+  authCache.status = null;
+  authCache.timestamp = 0;
+}
+
 async function authLoader() {
   const isAuthenticated = await checkAuthStatus();
   if (!isAuthenticated) {
@@ -82,3 +88,4 @@ export const router = createBrowserRouter([
     }
   },
 ]);
+

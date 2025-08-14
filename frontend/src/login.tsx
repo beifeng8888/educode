@@ -12,6 +12,7 @@ import { Tabs, message, theme, Alert } from 'antd';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Logo from './logo';
+import { invalidateAuthCache } from './router'; 
 
 type ActionType = 'login' | 'register';
 
@@ -54,7 +55,10 @@ const LoginPage = () => {
       
       if (response.ok) {
         localStorage.setItem('isLoggedIn', 'true');
-        navigate('/workspace');
+        invalidateAuthCache();
+        setTimeout(() => {
+          navigate('/workspace');
+        }, 0);
         message.success('登录成功');
       } else {
         message.error(data.message || '用户名或密码错误');
@@ -87,6 +91,9 @@ const LoginPage = () => {
           type: 'success', 
           message: '注册成功！3秒后将自动跳转至登录界面...' 
         });
+        setTimeout(() => {
+          setActionType('login');
+        }, 3000);
       } else {
         setAlertInfo({ 
           type: 'error', 
