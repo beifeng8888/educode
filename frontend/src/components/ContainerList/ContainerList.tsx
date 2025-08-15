@@ -104,25 +104,30 @@ const ContainerList = ({ containers, setContainers }: ContainerListProps) => {
     }
   };
 
-  const updateContainer = async (id: string, key: 'name' | 'description', value: any) => {
+  const updateContainer = async (id: string, key: 'name' | 'description', value: string) => {
     try {
-      const endpoint = key === 'name' 
-        ? `/api/v1/workspaces/${id}/name` 
-        : `/api/v1/workspaces/${id}/description`;
-      const body = key === 'name' ? { id, WorkspaceName: value } : { id, Description: value };
+      const endpoint = `/api/v1/workspaces/${id}`;
+      const body = key === 'name' 
+        ? { workspaceName: value } 
+        : { description: value };
+
       const response = await fetchWithAuth(endpoint, {
-        method: 'PUT',
+        method: 'PATCH',
         credentials: 'include',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify(body)
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+        body: JSON.stringify(body),
       });
+
       if (!response.ok) {
         const error = await response.json().catch(() => ({}));
-        throw new Error(error.message || `HTTP ${response.status}`);
+        throw new Error(error.message || `HTTP error! status: ${response.status}`);
       }
-      return await response.json();
+      return true;
     } catch (error) {
-      console.error(`更新${key}失败:`, error);
+      console.error(`Failed to update ${key}:`, error);
       throw error;
     }
   };
@@ -267,7 +272,7 @@ const ContainerList = ({ containers, setContainers }: ContainerListProps) => {
                     label="描述"
                     dataIndex="description"
                     renderFormItem={() => <Input.TextArea placeholder="输入容器描述" rows={3} />}
-                    render={(text, action) => (
+                    render={(text, record, index, action) => (
                       <Tooltip title="点击编辑描述">
                         <div onClick={() => !['creating', 'stopping', 'restarting'].includes(container.status) && action?.startEditable('description')} style={{ cursor: !['creating', 'stopping', 'restarting'].includes(container.status) ? 'pointer' : 'default' }}>
                           {text || <span style={{ color: '#bfbfbf' }}>暂无描述</span>}

@@ -11,4 +11,5 @@ type IWorkspaces interface {
 	GetList(ctx context.Context, userId string) (res v1.GetListRes, err error)
 	GetMountList(ctx context.Context, workspaceId string) (res []entity.WorkspacePvcMounts, err error)
 	Delete(ctx context.Context, workspaceId string, force bool) error
+	Update(ctx context.Context, meta UpdateMeta) (err error)
 }

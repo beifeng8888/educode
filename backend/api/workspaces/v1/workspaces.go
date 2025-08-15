@@ -82,3 +82,13 @@ type CreateReq struct {
 type CreateRes struct {
 	Id string `json:"id"`
 }
+
+type UpdateReq struct {
+	g.Meta      `path:"/:id" method:"patch" tags:"Workspaces" summary:"Update a workspace partially"`
+	Id          string  `json:"id" v:"required" in:"path"`
+	WorkspaceName *string `json:"workspaceName" dc:"The new name for the workspace"`
+	Description *string `json:"description" dc:"The new description for the workspace"`
+}
+
+type UpdateRes struct {
+}

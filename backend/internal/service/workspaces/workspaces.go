@@ -152,3 +152,40 @@ func (w *Workspaces) Delete(ctx context.Context, workspaceId string, force bool)
 	err = k8s.Get().DeleteSvc(ctx, workspaceId)
 	return err
 }
+
+type UpdateMeta struct {
+	Id          string
+	Name        *string // Pointer to handle partial updates
+	Description *string // Pointer to handle partial updates
+}
+
+func (w *Workspaces) Update(ctx context.Context, meta UpdateMeta) (err error) {
+	// 1. Prepare a map to hold only the fields that need to be updated.
+	dataToUpdate := g.Map{}
+
+	// 2. Check if a new name was provided. If so, add it to the map.
+	if meta.Name != nil {
+		// IMPORTANT: "workspace_name" must match the column name in your database table.
+		dataToUpdate["workspace_name"] = *meta.Name
+	}
+
+	// 3. Check if a new description was provided. If so, add it to the map.
+	if meta.Description != nil {
+		// IMPORTANT: "description" must match the column name in your database table.
+		dataToUpdate["description"] = *meta.Description
+	}
+
+	// 4. If there's nothing to update, return success without hitting the database.
+	if len(dataToUpdate) == 0 {
+		return nil
+	}
+
+	// 5. Call the dedicated DAO function to perform the database update.
+	err = dao.Workspaces.UpdateWorkspaceById(ctx, meta.Id, dataToUpdate)
+	if err != nil {
+		// Wrap the error with a clear message, following the existing code style.
+		return gerror.Wrap(err, "failed to update workspace in database")
+	}
+
+	return nil
+}

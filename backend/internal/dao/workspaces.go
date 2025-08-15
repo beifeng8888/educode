@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 
 	"github.com/google/uuid"
+	"github.com/gogf/gf/v2/frame/g"
 )
 
 // workspacesDao is the data access object for the table workspaces.
@@ -49,6 +50,11 @@ func (d *workspacesDao) GetWorkspaceById(ctx context.Context, id string) (*entit
 
 func (d *workspacesDao) DeleteWorkspaceById(ctx context.Context, id string) error {
 	_, err := d.Ctx(ctx).Where(d.Columns().Id, id).Delete()
+	return err
+}
+
+func (d *workspacesDao) UpdateWorkspaceById(ctx context.Context, id string, data g.Map) error {
+	_, err := d.Ctx(ctx).Data(data).Where(d.Columns().Id, id).Update()
 	return err
 }
 
