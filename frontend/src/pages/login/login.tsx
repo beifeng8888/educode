@@ -11,8 +11,8 @@ import {
 import { Tabs, message, theme, Alert } from 'antd';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Logo from './logo';
-import { invalidateAuthCache } from './router'; 
+import Logo from '../../logo';
+import { fetchWithAuth } from '../../utils/api';
 
 type ActionType = 'login' | 'register';
 
@@ -43,7 +43,7 @@ const LoginPage = () => {
       params.append('username', values.username);
       params.append('password', values.password);
 
-      const response = await fetch(`/api/v1/users?${params.toString()}`, {
+      const response = await fetchWithAuth(`/api/v1/users?${params.toString()}`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
@@ -54,8 +54,6 @@ const LoginPage = () => {
       const data = await response.json();
       
       if (response.ok) {
-        localStorage.setItem('isLoggedIn', 'true');
-        invalidateAuthCache();
         setTimeout(() => {
           navigate('/workspace');
         }, 0);
