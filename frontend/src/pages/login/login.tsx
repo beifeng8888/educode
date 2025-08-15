@@ -57,7 +57,6 @@ const LoginPage = () => {
         setTimeout(() => {
           navigate('/workspace');
         }, 0);
-        message.success('登录成功');
       } else {
         message.error(data.message || '用户名或密码错误');
       }

@@ -20,6 +20,4 @@ type IWorkspacesV1 interface {
 	GetList(ctx context.Context, req *v1.GetListReq) (res *v1.GetListRes, err error)
 	Delete(ctx context.Context, req *v1.DeleteReq) (res *v1.DeleteRes, err error)
 	Create(ctx context.Context, req *v1.CreateReq) (res *v1.CreateRes, err error)
-	  UpdateDescription(ctx context.Context, req *v1.UpdateDesReq) error
-    UpdateName(ctx context.Context, req *v1.UpdateNameReq) error
 }

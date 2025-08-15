@@ -528,7 +528,7 @@ const useWorkareaStyle = createStyles(({ token, css }) => {
     `,
     workareaBody: css`
       flex: 1;
-      padding: 0px;
+      padding: 4px;
       background: ${token.colorBgLayout};
       min-height: 0;
       overflow: hidden;  // 新增：防止内容区滚动
@@ -536,7 +536,7 @@ const useWorkareaStyle = createStyles(({ token, css }) => {
     bodyContent: css`
       height: 100%;
       background: ${token.colorBgContainer};
-      border-radius: 0px;
+      border-radius: 12px;
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
       border: 1px solid ${token.colorBorderSecondary};
       overflow: hidden;  // 修改：隐藏内部滚动条
@@ -552,7 +552,7 @@ const CopilotDemo = () => {
   const { styles: workareaStyles } = useWorkareaStyle();
   const { id: containerId } = useParams();
   const [copilotOpen, setCopilotOpen] = useState(true);
-  const codeServerUrl = `/proxy/${containerId}/8080/`;
+  const codeServerUrl = `/apis/proxy/${containerId}/8080/`;
 
   return (
     <div className={workareaStyles.copilotWrapper}>
@@ -590,7 +590,7 @@ const CopilotDemo = () => {
               }}
               allow="clipboard-read;clipboard-write"
               data-communication="postmessage"
-              referrerPolicy="no-referrer-when-downgrade"
+              referrerPolicy="strict-origin-when-cross-origin"
               loading="eager"
             />
           </div>

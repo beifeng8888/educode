@@ -82,21 +82,3 @@ type CreateReq struct {
 type CreateRes struct {
 	Id string `json:"id"`
 }
-
-type UpdateNameReq struct{
-	g.Meta `path:"/workspaces/:id/name" method:"put" tags:"Workspaces"`
-	Id string `json:"id"`
-	WorkspaceName     string            `json:"workspaceName" v:"required"`
-}
-
-type UpdateNameRes struct{
-}
-
-type UpdateDesReq struct{
-	g.Meta `path:"/workspaces/:id/description" method:"put" tags:"Workspaces"`
-	Id string `json:"id"`
-	Description       string            `json:"description" d:""`
-}
-
-type UpdateDesRes struct{
-}
