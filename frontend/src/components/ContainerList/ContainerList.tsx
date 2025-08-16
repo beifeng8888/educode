@@ -17,12 +17,13 @@ import {
   StopOutlined,
   CodeOutlined,
   DeleteOutlined,
-  ExclamationCircleOutlined
+  ExclamationCircleOutlined,
+  EditOutlined
 } from '@ant-design/icons';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { fetchWithAuth } from '../../utils/api';
 
-const { Text } = Typography;
+const { Text, Title } = Typography;
 
 type ContainerStatus = 'running' | 'stopped' | 'restarting' | 'exited' | 'creating' | 'stopping';
 
@@ -44,6 +45,7 @@ interface ContainerListProps {
 const ContainerList = ({ containers, setContainers }: ContainerListProps) => {
   const navigate = useNavigate();
   const actionRef = useRef<any>();
+  const [loadingStates, setLoadingStates] = useState<Record<string, boolean>>({});
 
   const startContainer = async (id: string) => {
     setContainers(prevContainers =>
@@ -155,6 +157,25 @@ const ContainerList = ({ containers, setContainers }: ContainerListProps) => {
     stopping: { text: '停止中', color: 'blue' }
   };
 
+  const handleTitleSave = async (id: string, newName: string) => {
+    if (!newName.trim()) {
+      message.error('名称不能为空');
+      return;
+    }
+    setLoadingStates(prev => ({ ...prev, [id]: true }));
+    try {
+      await updateContainer(id, 'name', newName);
+      setContainers(prev =>
+        prev.map(c => (c.id === id ? { ...c, name: newName } : c))
+      );
+      message.success('名称更新成功');
+    } catch (error) {
+      message.error('名称更新失败');
+    } finally {
+      setLoadingStates(prev => ({ ...prev, [id]: false }));
+    }
+  };
+
   return (
     <div className="container-list" style={{ padding: 16 }}>
       <div className="list-header" style={{ 
@@ -172,89 +193,92 @@ const ContainerList = ({ containers, setContainers }: ContainerListProps) => {
         <div className="containers-grid" style={{ 
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
-          gap: 16
+          gap: 30
         }}>
           {containers.map(container => (
               <div key={container.id} className="container-card" style={{ 
                 background: '#fff',
                 borderRadius: 8,
                 boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.03)',
-                overflow: 'hidden'
+                overflow: 'hidden',
+                padding: '24px 24px 10px'
               }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+                  <Title
+                    level={5}
+                    editable={ loadingStates[container.id] || container.status === 'creating' ? false : {
+                      icon: <EditOutlined style={{ color: 'black' }}/>,
+                      tooltip: '编辑名称',
+                      onChange: (value) => handleTitleSave(container.id, value),
+                    }}
+                    style={{ margin: 0, flexGrow: 1 }}
+                  >
+                    {container.name}
+                  </Title>
+                  <Space size="small" style={{ marginLeft: 8 }}>
+                    {container.status === 'creating' ? (
+                      <Tooltip title="容器正在创建中，请等待...">
+                        <Spin />
+                      </Tooltip>
+                    ) : (container.status === 'running' || container.status === 'stopping') ? (
+                      <Tooltip title="停止容器">
+                        <Button 
+                          danger 
+                          size="small" 
+                          icon={<StopOutlined />} 
+                          loading={container.status === 'stopping'}
+                          onClick={(e) => { e.stopPropagation(); stopContainer(container.id); }} 
+                        />
+                      </Tooltip>
+                    ) : (
+                      <Tooltip title="启动容器">
+                        <Button 
+                          type="primary" 
+                          size="small" 
+                          icon={<PlayCircleOutlined />} 
+                          loading={container.status === 'restarting'}
+                          onClick={(e) => { e.stopPropagation(); startContainer(container.id); }} 
+                        />
+                      </Tooltip>
+                    )}
+                    
+                    <Tooltip title="进入开发环境">
+                      <Button type="primary" size="small" icon={<CodeOutlined />} disabled={container.status !== 'running'} onClick={(e) => { e.stopPropagation(); navigate(`/code/${container.id}`); }} />
+                    </Tooltip>
+                    <Popconfirm
+                      title="确定要删除此容器吗？"
+                      icon={<ExclamationCircleOutlined style={{ color: '#ff4d4f' }} />}
+                      disabled={['creating', 'stopping', 'restarting'].includes(container.status)}
+                      onConfirm={(e) => { e?.stopPropagation(); deleteContainer(container.id); }}
+                      onCancel={(e) => e?.stopPropagation()}
+                      okText="删除"
+                      cancelText="取消"
+                      okButtonProps={{ danger: true }}
+                    >
+                      <Tooltip title="删除容器">
+                        <Button danger size="small" icon={<DeleteOutlined />} disabled={['creating', 'stopping', 'restarting'].includes(container.status)} onClick={(e) => e.stopPropagation()} />
+                      </Tooltip>
+                    </Popconfirm>
+                  </Space>
+                </div>
                 <ProDescriptions
                   actionRef={actionRef}
                   column={1}
-                  title={container.name}
                   dataSource={container}
-                  style={{ padding: 16 }}
+                  style={{ flex: 1, paddingTop: '10px', paddingBottom: '10px' }}
+                  labelStyle={{ paddingBottom: '4px' }}    // 新增：给所有标签增加下边距
+                  contentStyle={{ paddingBottom: '4px' }} 
                   editable={ container.status !== 'creating' ? {
                     onSave: async (keypath, newInfo) => {
-                      await updateContainer(container.id, keypath as any, newInfo[keypath as keyof ContainerInfo]);
-                      setContainers(containers => containers.map(c => c.id === container.id ? { ...c, [keypath]: newInfo[keypath] } : c));
+                      if (keypath === 'description') {
+                        await updateContainer(container.id, 'description', newInfo.description || '');
+                        setContainers(containers => containers.map(c => c.id === container.id ? { ...c, description: newInfo.description } : c));
+                      }
                       return true;
                     }
                   } : false }
-                  extra={
-                    <Space size="small" style={{ marginLeft: 8 }}>
-                      {container.status === 'creating' ? (
-                        <Tooltip title="容器正在创建中，请等待...">
-                          <Spin />
-                        </Tooltip>
-                      ) : (container.status === 'running' || container.status === 'stopping') ? (
-                        <>
-                          <Tooltip title="停止容器">
-                            <Button 
-                              danger 
-                              size="small" 
-                              icon={<StopOutlined />} 
-                              loading={container.status === 'stopping'}
-                              onClick={(e) => { e.stopPropagation(); stopContainer(container.id); }} 
-                            />
-                          </Tooltip>
-                        </>
-                      ) : (
-                        <Tooltip title="启动容器">
-                          <Button 
-                            type="primary" 
-                            size="small" 
-                            icon={<PlayCircleOutlined />} 
-                            loading={container.status === 'restarting'}
-                            onClick={(e) => { e.stopPropagation(); startContainer(container.id); }} 
-                          />
-                        </Tooltip>
-                      )}
-                      
-                      <Tooltip title="进入开发环境">
-                        <Button type="primary" size="small" icon={<CodeOutlined />} disabled={container.status !== 'running'} onClick={(e) => { e.stopPropagation(); navigate(`/code/${container.id}`); }} />
-                      </Tooltip>
-                      <Popconfirm
-                        title="确定要删除此容器吗？"
-                        icon={<ExclamationCircleOutlined style={{ color: '#ff4d4f' }} />}
-                        disabled={['creating', 'stopping', 'restarting'].includes(container.status)}
-                        onConfirm={(e) => { e?.stopPropagation(); deleteContainer(container.id); }}
-                        onCancel={(e) => e?.stopPropagation()}
-                        okText="删除"
-                        cancelText="取消"
-                        okButtonProps={{ danger: true }}
-                      >
-                        <Tooltip title="删除容器">
-                          <Button danger size="small" icon={<DeleteOutlined />} disabled={['creating', 'stopping', 'restarting'].includes(container.status)} onClick={(e) => e.stopPropagation()} />
-                        </Tooltip>
-                      </Popconfirm>
-                    </Space>
-                  }
                 >
-                  <ProDescriptions.Item label="容器ID" dataIndex="id" copyable editable={false} />
-                  <ProDescriptions.Item
-                    label="名称"
-                    dataIndex="name"
-                    renderFormItem={() => <Input placeholder="输入容器名称" maxLength={24} />}
-                    render={(text, record, index, action) => (
-                      <Tooltip title="点击编辑名称">
-                        <div onClick={() => !['creating', 'stopping', 'restarting'].includes(container.status) && action?.startEditable('name')} style={{ cursor: !['creating', 'stopping', 'restarting'].includes(container.status) ? 'pointer' : 'default' }}>{text}</div>
-                      </Tooltip>
-                    )}
-                  />
+                  <ProDescriptions.Item label="ID" dataIndex="id" copyable editable={false} />
                   <ProDescriptions.Item
                     label="状态"
                     dataIndex="status"
