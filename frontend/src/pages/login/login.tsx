@@ -70,7 +70,7 @@ const LoginPage = () => {
     setAlertInfo(null); 
     
     try {
-      const response = await fetch('http://172.16.18.2:31518/api/v1/users', {
+      const response = await fetch('/api/v1/users', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
