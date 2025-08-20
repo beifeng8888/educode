@@ -552,7 +552,7 @@ const CopilotDemo = () => {
   const { styles: workareaStyles } = useWorkareaStyle();
   const { id: containerId } = useParams();
   const [copilotOpen, setCopilotOpen] = useState(true);
-  const codeServerUrl = `/apis/proxy/${containerId}/8080/`;
+  const codeServerUrl = `/proxy/${containerId}/8080/`;
 
   return (
     <div className={workareaStyles.copilotWrapper}>
