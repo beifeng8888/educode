@@ -44,8 +44,8 @@ func (w *sWorkspace) Delete(ctx context.Context, id string, force bool) (err err
 	json.Unmarshal([]byte(workspaceData.ValuesOverride), &valuesOverride)
 	platformValues := g.MapStrAny{
 		"Namespace": workspaceData.NamespaceId,
-		"UserID":    service.Auth.GetUserID(ctx),
-		"ID":        id,
+		"UserID":    workspaceData.UserId,
+		"ID":        "w-" + id,
 	}
 
 	docs, err := w.engine.ValidateAndRender(ctx, tmpl.RenderOptions{
