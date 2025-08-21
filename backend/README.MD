@@ -4,6 +4,18 @@
 
 config file is manifest/config/config.yaml
 ```yaml
+# CORS
+cros:
+  allowDomain:
+  - localhost
+  - *
+
+kubernetes:
+  # use kubeconfig or in-cluster config
+  # kubeconfig: /home/user/.kube/config
+  namespace: educode-space
+
+
 # https://goframe.org/docs/web/server-config-file-template
 server:
   address:     ":8000"
@@ -11,20 +23,9 @@ server:
   # openapiPath: "/api.json"
   # swaggerPath: "/swagger"
 
-# Namespace for kubernetes
-namespace: "test"
-
-# Percentage of request resources
-requestPercent: 0.1
-
-# CROS
-cros:
-  allowDomain:
-  - localhost
-
 # https://goframe.org/docs/core/glog-config
 logger:
-  level : "ERRO"
+  level : "WARN"
   stdout: true
 
 # https://goframe.org/docs/core/gdb-config-file
@@ -32,7 +33,7 @@ database:
   default:
     # change mysql url to your own
     link: "mysql:root:12345678@tcp(127.0.0.1:3306)/test"
-
+    # debug: true
 
 redis:
   # change address and pass to your own

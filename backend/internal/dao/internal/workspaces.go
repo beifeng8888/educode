@@ -21,36 +21,34 @@ type WorkspacesDao struct {
 
 // WorkspacesColumns defines and stores column names for the table workspaces.
 type WorkspacesColumns struct {
-	Id                string //
-	UserId            string //
-	WorkspaceName     string //
-	Image             string // container image
-	ResourceCpuMilli  string //
-	ResourceMemoryMb  string //
-	ResourceStorageGb string //
-	Envs              string //
-	CreatedAt         string //
-	UpdatedAt         string //
-	Status            string // 0: Stopped, 1: Running, 2: Restarting
-	LastRunAt         string //
-	Description       string //
+	Id             string //
+	Name           string //
+	Describe       string //
+	UserId         string //
+	TemplateId     string //
+	NamespaceId    string //
+	ValuesOverride string //
+	Status         string //
+	StatusReason   string //
+	DeletedAt      string //
+	CreatedAt      string //
+	UpdatedAt      string //
 }
 
 // workspacesColumns holds the columns for the table workspaces.
 var workspacesColumns = WorkspacesColumns{
-	Id:                "id",
-	UserId:            "user_id",
-	WorkspaceName:     "workspace_name",
-	Image:             "image",
-	ResourceCpuMilli:  "resource_cpu_milli",
-	ResourceMemoryMb:  "resource_memory_mb",
-	ResourceStorageGb: "resource_storage_gb",
-	Envs:              "envs",
-	CreatedAt:         "created_at",
-	UpdatedAt:         "updated_at",
-	Status:            "status",
-	LastRunAt:         "last_run_at",
-	Description:       "description",
+	Id:             "id",
+	Name:           "name",
+	Describe:       "describe",
+	UserId:         "user_id",
+	TemplateId:     "template_id",
+	NamespaceId:    "namespace_id",
+	ValuesOverride: "values_override",
+	Status:         "status",
+	StatusReason:   "status_reason",
+	DeletedAt:      "deleted_at",
+	CreatedAt:      "created_at",
+	UpdatedAt:      "updated_at",
 }
 
 // NewWorkspacesDao creates and returns a new DAO object for table data access.

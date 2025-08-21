@@ -11,18 +11,17 @@ import (
 
 // Workspaces is the golang structure of table workspaces for DAO operations like Where/Data.
 type Workspaces struct {
-	g.Meta            `orm:"table:workspaces, do:true"`
-	Id                interface{} //
-	UserId            interface{} //
-	WorkspaceName     interface{} //
-	Image             interface{} // container image
-	ResourceCpuMilli  interface{} //
-	ResourceMemoryMb  interface{} //
-	ResourceStorageGb interface{} //
-	Envs              interface{} //
-	CreatedAt         *gtime.Time //
-	UpdatedAt         *gtime.Time //
-	Status            interface{} // 0: Stopped, 1: Running, 2: Restarting
-	LastRunAt         *gtime.Time //
-	Description       interface{} //
+	g.Meta         `orm:"table:workspaces, do:true"`
+	Id             interface{} //
+	Name           interface{} //
+	Describe       interface{} //
+	UserId         interface{} //
+	TemplateId     interface{} //
+	NamespaceId    interface{} //
+	ValuesOverride interface{} //
+	Status         interface{} //
+	StatusReason   interface{} //
+	DeletedAt      *gtime.Time //
+	CreatedAt      *gtime.Time //
+	UpdatedAt      *gtime.Time //
 }

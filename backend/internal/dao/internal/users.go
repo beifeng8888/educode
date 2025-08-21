@@ -24,8 +24,8 @@ type UsersColumns struct {
 	Id           string //
 	Username     string //
 	PasswordHash string //
-	Status       string // 0: pending, 1: active, 2: banned
 	LastLoginAt  string //
+	DeletedAt    string //
 	CreatedAt    string //
 	UpdatedAt    string //
 }
@@ -35,8 +35,8 @@ var usersColumns = UsersColumns{
 	Id:           "id",
 	Username:     "username",
 	PasswordHash: "password_hash",
-	Status:       "status",
 	LastLoginAt:  "last_login_at",
+	DeletedAt:    "deleted_at",
 	CreatedAt:    "created_at",
 	UpdatedAt:    "updated_at",
 }

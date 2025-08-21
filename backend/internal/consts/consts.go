@@ -7,9 +7,8 @@ import (
 )
 
 var (
-	Namespace      = g.Cfg().MustGet(context.TODO(), "namespace").String()
-	RequestPercent = g.Cfg().MustGet(context.TODO(), "requestPercent").Float64()
-	AllowDomain    = func() []string {
+	Namespace   = g.Cfg().MustGet(context.TODO(), "kubernetes.namespace").String()
+	AllowDomain = func() []string {
 		domains := g.Cfg().MustGet(context.TODO(), "cros.allowDomain").Slice()
 		res := make([]string, len(domains))
 		for idx, domain := range domains {
@@ -18,6 +17,23 @@ var (
 		g.Log().Info(context.TODO(), "AllowDomains: ", res)
 		return res
 	}()
+)
+
+type Keys string
+
+const (
+	KeyUserID = Keys("userID")
+)
+
+const (
+	WorkspaceStatusPending  = "PENDING"
+	WorkspaceStatusApplying = "APPLYING"
+	WorkspaceStatusRunning  = "RUNNING"
+	WorkspaceStatusStopped  = "STOPPED"
+	WorkspaceStatusDegraded = "DEGRADED"
+	WorkspaceStatusFailed   = "FAILED"
+	WorkspaceStatusDeleting = "DELETING"
+	WorkspaceStatusDeleted  = "DELETED"
 )
 
 // metadata
@@ -37,11 +53,4 @@ const (
 	ResourceCpuMilli  = "educode/resourceCpuMilli"
 	ResourceMemoryMb  = "educode/resourceMemoryMb"
 	ResourceStorageGb = "educode/resourceStorageGb"
-)
-
-// Workspace Status
-const (
-	WorkspaceStatusStopped    = 0
-	WorkspaceStatusRunning    = 1
-	WorkspaceStatusRestarting = 2
 )

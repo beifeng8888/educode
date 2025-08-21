@@ -9,11 +9,10 @@ import (
 	"github.com/gogf/gf/v2/os/gcmd"
 
 	"educode/internal/controller/health"
-	"educode/internal/controller/proxy"
-	"educode/internal/controller/pvcs"
 	"educode/internal/controller/users"
-	"educode/internal/controller/workspaces"
-	k8sdao "educode/internal/dao/k8s"
+	"educode/internal/controller/workspace"
+	_ "educode/internal/logic/auth"
+	_ "educode/internal/logic/workspace"
 	"educode/internal/middleware"
 )
 
@@ -26,8 +25,6 @@ var (
 			if err := connDb(); err != nil {
 				panic(err.Error())
 			}
-
-			k8sdao.Register(k8sdao.New())
 
 			s := g.Server()
 			apiv1 := s.Group("/api/v1")
@@ -47,25 +44,15 @@ var (
 				group.Middleware(middleware.AuthBySession)
 				group.Bind(
 					users.NewV1().Whoami,
-					users.NewV1().GetQuota,
 				)
 			})
-			apiv1.Group("/workspaces", func(group *ghttp.RouterGroup) {
+			apiv1.Group("/workspace", func(group *ghttp.RouterGroup) {
 				group.Middleware(
 					ghttp.MiddlewareHandlerResponse,
 					middleware.AuthBySession,
 				)
-				group.Bind(workspaces.NewV1())
+				group.Bind(workspace.NewV1())
 			})
-			apiv1.Group("/pvcs", func(group *ghttp.RouterGroup) {
-				group.Middleware(
-					ghttp.MiddlewareHandlerResponse,
-					middleware.AuthBySession,
-				)
-				group.Bind(pvcs.NewV1())
-			})
-			s.BindMiddleware("/proxy/*", ghttp.MiddlewareCORS)
-			s.BindHandler("/proxy/:id/:port/*path", proxy.ProxyServer)
 			s.Run()
 			return nil
 		},

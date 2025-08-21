@@ -1,0 +1,4 @@
+DROP TABLE IF EXISTS `workspaces`;
+DROP TABLE IF EXISTS `namespaces`;
+DROP TABLE IF EXISTS `templates`;
+DROP TABLE IF EXISTS `users`;

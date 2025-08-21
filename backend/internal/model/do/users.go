@@ -15,8 +15,8 @@ type Users struct {
 	Id           interface{} //
 	Username     interface{} //
 	PasswordHash interface{} //
-	Status       interface{} // 0: pending, 1: active, 2: banned
 	LastLoginAt  *gtime.Time //
+	DeletedAt    *gtime.Time //
 	CreatedAt    *gtime.Time //
 	UpdatedAt    *gtime.Time //
 }

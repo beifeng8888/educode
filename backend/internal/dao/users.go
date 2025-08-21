@@ -5,7 +5,9 @@
 package dao
 
 import (
+	"context"
 	"educode/internal/dao/internal"
+	"educode/internal/model/do"
 )
 
 // usersDao is the data access object for the table users.
@@ -20,3 +22,9 @@ var (
 )
 
 // Add your custom methods and functionality below.
+
+// return "", nil when not found
+func (d *usersDao) GetUserName(ctx context.Context, userID string) (string, error) {
+	val, err := d.Ctx(ctx).Fields(d.Columns().Username).Where(do.Users{Id: userID}).Value()
+	return val.String(), err
+}
