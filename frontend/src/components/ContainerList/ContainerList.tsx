@@ -266,7 +266,7 @@ const ContainerList = ({ containers, setContainers }: ContainerListProps) => {
                   column={1}
                   dataSource={container}
                   style={{ flex: 1, paddingTop: '10px', paddingBottom: '10px' }}
-                  labelStyle={{ paddingBottom: '4px' }}    // 新增：给所有标签增加下边距
+                  labelStyle={{ paddingBottom: '4px' }} 
                   contentStyle={{ paddingBottom: '4px' }} 
                   editable={ container.status !== 'creating' ? {
                     onSave: async (keypath, newInfo) => {
