@@ -1,64 +1,79 @@
-// src/CourseList.tsx
+import { Card, Button, Typography, Tag, Space } from 'antd';
+import { RocketOutlined, ReadOutlined } from '@ant-design/icons';
+import { useMemo } from 'react'; 
+import './CourseList.css';
 
-import { Button, Typography, Dropdown, Menu, Space } from 'antd';
-import { DownOutlined } from '@ant-design/icons';
-import './CourseList.css';  
-
-const { Title } = Typography;
-
-interface CourseListProps {
-  courses: Course[];
-  onSelectCourseAction: (action: 'create' | 'docs', course: Course) => void;
-}
+const { Title, Paragraph } = Typography;
 
 export interface Course {
   key: string;
   name: string;
+  description: string;
+  tags: string[];
+}
+export interface RichCourse extends Course {
+  icon: React.ReactNode;
+  color: string;
+}
+interface CourseListProps {
+  courses: RichCourse[];
+  onSelectCourseAction: (action: 'create' | 'docs', course: RichCourse) => void;
 }
 
-const handleAddCourseClick = () => {
-    //暂无实现
-  };
+const colorPalette = [
+  'magenta', 'red', 'volcano', 'orange', 'gold', 'lime', 'green', 'cyan',
+  'blue', 'geekblue', 'purple', '#2db7f5', '#87d068', '#108ee9', '#f50',
+  '#fa541c', '#eb2f96', '#722ed1', '#2f54eb', '#faad14'
+];
 
 const CourseList = ({ courses, onSelectCourseAction }: CourseListProps) => {
-  //每个课程的下拉菜单
-  const generateMenu = (course: Course) => (
-    <Menu
-      onClick={({ key }) => onSelectCourseAction(key as 'create' | 'docs', course)}
-      items={[
-        {
-          key: 'create',
-          label: '创建开发环境',
-        },
-        {
-          key: 'docs',
-          label: '查看文档',
-        },
-      ]}
-    />
-  );
+
+  const getTagColor = useMemo(() => {
+    const tagColorMap = new Map<string, string>();
+    let colorIndex = 0;
+
+    return (tag: string) => {
+      if (tagColorMap.has(tag)) {
+        return tagColorMap.get(tag);
+      }
+      const color = colorPalette[colorIndex % colorPalette.length];
+      tagColorMap.set(tag, color);
+      colorIndex++;
+      return color;
+    };
+  }, [courses]);
 
   return (
-    <div className="course-selection-container">
-      <Title level={4}>课程列表</Title>
-      <div className="course-dropdowns-wrapper">
+    <div className="course-list-container">
+      <div className="course-grid">
         {courses.map((course) => (
-          <Dropdown key={course.key} overlay={generateMenu(course)} trigger={['hover']}>
-            <Button className="course-dropdown-button">
-              <Space>
-                {course.name}
-                <DownOutlined />
+          <Card key={course.key} hoverable className="course-card-new">
+            <Title level={5} className="course-title">{course.name}</Title>
+            <Paragraph type="secondary" className="course-description" ellipsis={{ rows: 2 }}>
+              {course.description || '暂无描述'}
+            </Paragraph>
+            <div className="course-tags">
+              <span className="tag-label">标签:</span>
+              <Space size={[0, 8]} wrap>
+                {course.tags.map((tag) => (
+                  <Tag color={getTagColor(tag)} key={tag}>{tag}</Tag>
+                ))}
               </Space>
-            </Button>
-          </Dropdown>
-          
+            </div>
+            <div className="course-actions">
+              <Button 
+                type="primary" 
+                icon={<RocketOutlined />} 
+                onClick={() => onSelectCourseAction('create', course)}
+              >
+                启动实训
+              </Button>
+              <Button icon={<ReadOutlined />} onClick={() => onSelectCourseAction('docs', course)}>
+                查看教程
+              </Button>
+            </div>
+          </Card>
         ))}
-        <Button
-          className="course-dropdown-button add-course-button"
-          onClick={handleAddCourseClick}
-        >
-          添加课程
-        </Button>
       </div>
     </div>
   );

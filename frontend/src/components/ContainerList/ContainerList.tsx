@@ -85,7 +85,6 @@ const ContainerList = ({ containers, setContainers }: ContainerListProps) => {
     );
   };
 
-
   const deleteContainer = async (id: string) => {
     try {
       const response = await fetchWithAuth(`/api/v1/workspaces/${id}`, {
@@ -176,19 +175,17 @@ const ContainerList = ({ containers, setContainers }: ContainerListProps) => {
     }
   };
 
+  const handleEnterDevEnv = (containerId: string) => {
+    const devEnvUrl = `${window.location.origin}/code/${containerId}`;
+    window.open(devEnvUrl, '_blank', 'noopener noreferrer');
+    message.success(`正在打开「${containers.find(c => c.id === containerId)?.name || '未知容器'}」的开发环境`);
+  };
+
   return (
     <div className="container-list" style={{ padding: 16 }}>
-      <div className="list-header" style={{ 
-        display: 'flex', 
-        justifyContent: 'space-between', 
-        alignItems: 'center',
-        marginBottom: 16 
-      }}>
-        <Text strong style={{ fontSize: 20 }}>工作空间列表</Text>
-      </div>
       
       {containers.length === 0 ? (
-        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无工作空间，请通过上方课程列表添加" />
+        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无工作空间，请通过左侧课程列表添加" />
       ) : (
         <div className="containers-grid" style={{ 
           display: 'grid',
@@ -243,8 +240,18 @@ const ContainerList = ({ containers, setContainers }: ContainerListProps) => {
                     )}
                     
                     <Tooltip title="进入开发环境">
-                      <Button type="primary" size="small" icon={<CodeOutlined />} disabled={container.status !== 'running'} onClick={(e) => { e.stopPropagation(); navigate(`/code/${container.id}`); }} />
+                      <Button 
+                        type="primary" 
+                        size="small" 
+                        icon={<CodeOutlined />} 
+                        disabled={container.status !== 'running'} 
+                        onClick={(e) => { 
+                          e.stopPropagation(); 
+                          handleEnterDevEnv(container.id);
+                        }} 
+                      />
                     </Tooltip>
+
                     <Popconfirm
                       title="确定要删除此容器吗？"
                       icon={<ExclamationCircleOutlined style={{ color: '#ff4d4f' }} />}
@@ -256,7 +263,13 @@ const ContainerList = ({ containers, setContainers }: ContainerListProps) => {
                       okButtonProps={{ danger: true }}
                     >
                       <Tooltip title="删除容器">
-                        <Button danger size="small" icon={<DeleteOutlined />} disabled={['creating', 'stopping', 'restarting'].includes(container.status)} onClick={(e) => e.stopPropagation()} />
+                        <Button 
+                          danger 
+                          size="small" 
+                          icon={<DeleteOutlined />} 
+                          disabled={['creating', 'stopping', 'restarting'].includes(container.status)} 
+                          onClick={(e) => e.stopPropagation()} 
+                        />
                       </Tooltip>
                     </Popconfirm>
                   </Space>
@@ -301,6 +314,15 @@ const ContainerList = ({ containers, setContainers }: ContainerListProps) => {
                         <div onClick={() => !['creating', 'stopping', 'restarting'].includes(container.status) && action?.startEditable('description')} style={{ cursor: !['creating', 'stopping', 'restarting'].includes(container.status) ? 'pointer' : 'default' }}>
                           {text || <span style={{ color: '#bfbfbf' }}>暂无描述</span>}
                         </div>
+                      </Tooltip>
+                    )}
+                  />
+                  <ProDescriptions.Item
+                    label="绑定课程"
+                    renderFormItem={() => <Input.TextArea placeholder="更换绑定课程" rows={3} />}
+                    render={(text, record, index, action) => (
+                      <Tooltip title="更换绑定课程">
+                        暂无绑定
                       </Tooltip>
                     )}
                   />

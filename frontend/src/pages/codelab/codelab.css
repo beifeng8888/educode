@@ -26,8 +26,7 @@ body {
 /* 布局容器 */
 .codelab-layout {
   min-height: 100vh;
-  display: flex;
-  flex-direction: column;
+  background-color: #f0f2f5;
 }
 
 /* 顶部导航栏 */
@@ -53,20 +52,9 @@ body {
   display: flex;
   align-items: center;
   margin-right: 24px;
-}
-
-.logo-blue-box {
-  width: 24px;
-  height: 24px;
-  background-color: var(--primary-color);
-  border-radius: 4px;
-  margin-right: 8px;
-}
-
-.logo-text {
   font-size: 18px;
   font-weight: 600;
-  color: var(--primary-color);
+  color: rgba(0, 0, 0, 0.85);
 }
 
 .header-right {
@@ -75,85 +63,39 @@ body {
   gap: 16px;
 }
 
-.new-container-button {
-  background-color: var(--primary-color);
-  color: white;
-  border: none;
-  border-radius: 4px;
-  padding: 8px 16px;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 0.2s;
-  display: flex;
-  align-items: center;
-}
-
-.new-container-button:hover {
-  background-color: #096dd9;
-}
-
-.icon-button {
-  background: none;
-  border: none;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background-color 0.2s;
-}
-
-.icon-button:hover {
-  background-color: #f5f5f5;
-}
-
-.user-avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background-color: #f56a00;
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 600;
-  cursor: pointer;
-}
-
 /* 主体内容区域 */
 .codelab-content {
-  flex: 1;
-  padding: 24px 48px;
+  padding: 24px;
   max-width: 1400px;
   margin: 0 auto;
   width: 100%;
 }
 
-.welcome-section {
-  margin-bottom: 32px;
+/* Tabs 容器样式 */
+.main-tabs {
+  background: #fff;
+  border-radius: 8px;
+  padding: 0 24px;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
 }
 
-.welcome-section h1 {
-  font-size: 36px;
-  font-weight: 700;
-  margin-bottom: 8px;
-  color: var(--text-color);
+.main-tabs .ant-tabs-nav {
+  margin-bottom: 0 !important;
 }
 
-.welcome-section p {
-  font-size: 16px;
-  color: var(--text-secondary);
+.main-tabs .ant-tabs-content-holder {
+  padding: 24px 0;
 }
 
-/* 容器列表样式 */
+
+/* ======================================== */
+/* 以下是您原有的容器列表样式，已完整保留 */
+/* ======================================== */
+
 .container-list {
-  padding: 24px;
+  /* No outer padding needed as it's handled by Tabs content holder */
 }
 
-/* 标题区域 - 修复布局 */
 .list-header {
   display: flex;
   justify-content: space-between;
@@ -164,85 +106,22 @@ body {
 .list-title {
   font-size: 20px;
   font-weight: 600;
-  margin: 0; /* 移除默认边距 */
+  margin: 0;
 }
 
-/* 网格布局 */
 .containers-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
   gap: 24px;
 }
 
-/* 功能区按钮和搜索区域 */
-.function-and-search-area {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 32px;
-  flex-wrap: wrap;
-  gap: 16px;
-}
-
-.function-buttons {
-  display: flex;
-  gap: 16px;
-}
-
-.function-buttons .ant-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 10px 20px;
-  border-radius: 6px;
-  font-weight: 500;
-  transition: all 0.2s;
-}
-
-.function-buttons .ant-btn:not(.ant-btn-primary) {
-  background-color: #f5f5f5;
-  border-color: #d9d9d9;
-}
-
-.function-buttons .ant-btn:not(.ant-btn-primary):hover {
-  background-color: #e6e6e6;
-}
-
-.search-filter-container {
-  display: flex;
-  gap: 12px;
-}
-
-.search-input {
-  width: 300px;
-}
-
-.search-input .ant-input {
-  border-radius: 6px;
-  padding: 10px 16px;
-}
-
-.filter-button {
-  background-color: #f5f5f5;
-  border: 1px solid #d9d9d9;
-  border-radius: 6px;
-  padding: 0 16px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 0.2s;
-}
-
-.filter-button:hover {
-  background-color: #e6e6e6;
-}
-
-/* 卡片样式 */
 .container-card {
   border: 1px solid #f0f0f0;
   border-radius: 8px;
   overflow: hidden;
   box-shadow: var(--card-shadow);
   transition: transform 0.2s, box-shadow 0.2s;
+  padding:24px;
 }
 
 .container-card:hover {
@@ -250,7 +129,6 @@ body {
   box-shadow: var(--card-hover-shadow);
 }
 
-/* 操作按钮样式 */
 .action-buttons {
   display: flex;
   gap: 8px;
@@ -261,14 +139,12 @@ body {
   height: auto;
 }
 
-/* 标签容器 */
 .tags-container {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-/* 响应式设计 */
 @media (max-width: 1200px) {
   .containers-grid {
     grid-template-columns: repeat(3, 1fr);
@@ -276,10 +152,6 @@ body {
 }
 
 @media (max-width: 992px) {
-  .codelab-content {
-    padding: 24px;
-  }
-  
   .containers-grid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -289,41 +161,8 @@ body {
   .containers-grid {
     grid-template-columns: 1fr;
   }
-  
-  .header-right {
-    flex-wrap: wrap;
-  }
-  
-  .welcome-section h1 {
-    font-size: 28px;
-  }
 }
 
-@media (max-width: 576px) {
-  .codelab-header {
-    padding: 0 16px;
-  }
-  
-  .function-buttons {
-    flex-direction: column;
-  }
-  
-  .search-filter-container {
-    flex-direction: column;
-  }
-  
-  .search-input {
-    width: 100%;
-    max-width: 100%;
-    margin-bottom: 12px;
-  }
-  
-  .filter-button {
-    width: 100%;
-  }
-}
-
-/* 动画效果 */
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
@@ -331,116 +170,4 @@ body {
 
 .container-card {
   animation: fadeIn 0.3s ease-out;
-}
-
-/* 操作按钮样式 */
-.actions-container {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.action-button {
-  padding: 6px 12px;
-  border-radius: 4px;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s;
-  border: 1px solid #d9d9d9;
-}
-
-.action-button.start {
-  background-color: #52c41a;
-  color: white;
-  border-color: #52c41a;
-}
-
-.action-button.stop {
-  background-color: #ff4d4f;
-  color: white;
-  border-color: #ff4d4f;
-}
-
-.action-button.restart {
-  background-color: #1890ff;
-  color: white;
-  border-color: #1890ff;
-}
-
-.action-button.enter {
-  background-color: #faad14;
-  color: white;
-  border-color: #faad14;
-}
-
-.action-button.delete {
-  background-color: #f5f5f5;
-  color: #ff4d4f;
-  border-color: #d9d9d9;
-}
-
-.action-button:hover {
-  opacity: 0.8;
-}
-
-.codelab-header {
-  display: flex;
-  justify-content: space-between; /* 保持左右两大块分离 */
-  align-items: center;
-  padding: 0 24px;
-  height: 64px;
-  background-color: #fff;
-  box-shadow: 0 1px 4px rgba(0, 21, 41, 0.08);
-  position: sticky;
-  top: 0;
-  z-index: 100;
-}
-
-/* 左侧主导航区 */
-.header-main-nav {
-  display: flex;
-  flex:1;
-  align-items: center;
-}
-
-.header-center {
-  flex:1;
-  min-width: 0;
-  margin-left: 24px; 
-}
-
-.header-menu.ant-menu-horizontal {
-  border-bottom: none;
-  line-height: 62px; 
-  font-size: 15px;
-}
-
-.header-menu .ant-menu-item,
-.header-menu .ant-menu-submenu {
-    padding: 0 16px; /* 菜单项的水平间距 */
-}
-
-
-.header-left .logo-text {
-  font-size: 18px;
-  font-weight: 600;
-  color: rgba(0, 0, 0, 0.85);
-}
-
-.header-right {
-  display: flex;
-  align-items: center;
-}
-
-.submenu-title-wrapper {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-/* 确保箭头在菜单项激活时颜色也跟随变化 */
-.ant-menu-submenu-open .submenu-title-wrapper,
-.ant-menu-submenu:hover .submenu-title-wrapper {
-    color: var(--primary-color);
 }
