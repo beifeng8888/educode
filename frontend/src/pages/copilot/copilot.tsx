@@ -21,23 +21,14 @@ import {
   Prompts,
   Sender,
   Suggestion,
-  //Welcome,
-  useXAgent,
-  useXChat,
 } from '@ant-design/x';
 import type { Conversation } from '@ant-design/x/es/conversations';
 import { Button, Popover, Space, Spin, message } from 'antd';
-import type { GetProp, GetRef } from 'antd/lib'; 
-import { createStyles } from 'antd-style';
+import type { GetProp, GetRef } from 'antd/lib';
 import dayjs from 'dayjs';
 import { useEffect, useRef, useState } from 'react';
-//import { useLocation } from 'react-router-dom';
 import { useParams } from 'react-router-dom';
-
-type BubbleDataType = {
-  role: string;
-  content: string;
-};
+import './copilot.css';
 
 const MOCK_SESSION_LIST = [
   {
@@ -89,70 +80,6 @@ const MOCK_QUESTIONS = [
 
 const AGENT_PLACEHOLDER = '正在生成相关内容，请稍候...';
 
-const useCopilotStyle = createStyles(({ token, css }) => {
-  return {
-    copilotChat: css`
-      display: flex;
-      flex-direction: column;
-      background: ${token.colorBgContainer};
-      color: ${token.colorText};
-    `,
-    chatHeader: css`
-      height: 52px;
-      box-sizing: border-box;
-      border-bottom: 1px solid ${token.colorBorder};
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 10px 0 16px;
-    `,
-    headerTitle: css`
-      font-weight: 600;
-      font-size: 15px;
-    `,
-    headerButton: css`
-      font-size: 18px;
-    `,
-    conversations: css`
-      width: 300px;
-      .ant-conversations-list {
-        padding-inline-start: 0;
-      }
-    `,
-    chatList: css`
-      overflow: auto;
-      padding-block: 16px;
-      flex: 1;
-    `,
-    chatWelcome: css`
-      margin-inline: 16px;
-      padding: 12px 16px;
-      border-radius: 2px 12px 12px 12px;
-      background: ${token.colorBgTextHover};
-      margin-bottom: 16px;
-    `,
-    loadingMessage: css`
-      background-image: linear-gradient(90deg, #ff6b23 0%, #af3cb8 31%, #53b6ff 89%);
-      background-size: 100% 2px;
-      background-repeat: no-repeat;
-      background-position: bottom;
-    `,
-    chatSend: css`
-      padding: 12px;
-    `,
-    sendAction: css`
-      display: flex;
-      align-items: center;
-      margin-bottom: 12px;
-      gap: 8px;
-    `,
-    speechButton: css`
-      font-size: 18px;
-      color: ${token.colorText} !important;
-    `,
-  };
-});
-
 interface CopilotProps {
   copilotOpen: boolean;
   setCopilotOpen: (open: boolean) => void;
@@ -160,9 +87,7 @@ interface CopilotProps {
 
 const Copilot = (props: CopilotProps) => {
   const { copilotOpen, setCopilotOpen } = props;
-  const { styles } = useCopilotStyle();
   const attachmentsRef = useRef<GetRef<typeof Attachments>>(null);
-  const abortController = useRef<AbortController>(null);
 
   const [messageHistory, setMessageHistory] = useState<Record<string, any>>({});
   const [sessionList, setSessionList] = useState<Conversation[]>(MOCK_SESSION_LIST);
@@ -171,76 +96,60 @@ const Copilot = (props: CopilotProps) => {
   const [files, setFiles] = useState<GetProp<AttachmentsProps, 'items'>>([]);
   const [inputValue, setInputValue] = useState('');
 
-  const [agent] = useXAgent<BubbleDataType>({
-    baseURL: 'https://api.x.ant.design/api/llm_siliconflow_deepSeek-r1-distill-1wen-7b',
-    model: 'DeepSeek-R1-Distill-Qwen-7B',
-    dangerouslyApiKey: 'Bearer sk-xxxxxxxxxxxxxxxxxxxx',
-  });
+  // --- 核心改动：手动管理 messages 和 loading 状态 ---
+  const [messages, setMessages] = useState<any[]>([]); 
+  const [loading, setLoading] = useState(false);
 
-  const loading = agent.isRequesting();
+  // --- 核心改动：新的 handleUserSubmit 函数，使用 fetch 调用本地 API ---
+  const handleUserSubmit = async (val: string) => {
+    if (!val.trim() || loading) return;
 
-  const { messages, onRequest, setMessages } = useXChat({
-    agent,
-    requestFallback: (_, { error }) => {
-      if (error.name === 'AbortError') {
-        return {
-          content: '请求已中止',
-          role: 'assistant',
-        };
+    const userMessage = { message: { content: val, role: 'user' }, status: 'done' };
+    setMessages(prev => [...prev, userMessage]);
+    setLoading(true);
+    setInputValue('');
+
+    const assistantPlaceholder = { 
+      message: { content: '', role: 'assistant' }, 
+      status: 'loading' 
+    };
+    setMessages(prev => [...prev, assistantPlaceholder]);
+
+    try {
+      const response = await fetch('http://127.0.0.1:5001/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: val }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP 错误! 状态: ${response.status}`);
       }
-      return {
-        content: '请求失败，请重试！',
-        role: 'assistant',
+
+      const data = await response.json();
+      
+      const assistantMessage = { 
+        message: { content: data.answer || "未能获取到回答。", role: 'assistant' }, 
+        status: 'done' 
       };
-    },
-    transformMessage: (info) => {
-      const { originMessage, chunk } = info || {};
-      let currentContent = '';
-      let currentThink = '';
-      try {
-        if (chunk?.data && !chunk?.data.includes('DONE')) {
-          const message = JSON.parse(chunk?.data);
-          currentThink = message?.choices?.[0]?.delta?.reasoning_content || '';
-          currentContent = message?.choices?.[0]?.delta?.content || '';
-        }
-      } catch (error) {
-        console.error(error);
-      }
 
-      let content = '';
+      setMessages(prev => [...prev.slice(0, -1), assistantMessage]);
 
-      if (!originMessage?.content && currentThink) {
-        content = `<think>${currentThink}`;
-      } else if (
-        originMessage?.content?.includes('<think>') &&
-        !originMessage?.content.includes('</think>') &&
-        currentContent
-      ) {
-        content = `${originMessage?.content}</think>${currentContent}`;
-      } else {
-        content = `${originMessage?.content || ''}${currentThink}${currentContent}`;
-      }
-
-      return {
-        content: content,
-        role: 'assistant',
+    } catch (error) {
+      console.error("调用API失败:", error);
+      const errorMessage = { 
+        message: { content: '请求失败，请检查智能体服务是否正常运行。', role: 'assistant' }, 
+        status: 'error' 
       };
-    },
-    resolveAbortController: (controller) => {
-      abortController.current = controller;
-    },
-  });
-
-  const handleUserSubmit = (val: string) => {
-    onRequest({
-      stream: true,
-      message: { content: val, role: 'user' },
-    });
-
-    if (sessionList.find((i) => i.key === curSession)?.label === '新会话') {
-      setSessionList(
-        sessionList.map((i) => (i.key !== curSession ? i : { ...i, label: val?.slice(0, 20) })),
-      );
+      setMessages(prev => [...prev.slice(0, -1), errorMessage]);
+    } finally {
+      setLoading(false);
+      // 更新会话标题
+      if (sessionList.find((i) => i.key === curSession)?.label === '新会话') {
+        setSessionList(
+          sessionList.map((i) => (i.key !== curSession ? i : { ...i, label: val?.slice(0, 20) })),
+        );
+      }
     }
   };
 
@@ -252,36 +161,27 @@ const Copilot = (props: CopilotProps) => {
   };
 
   const chatHeader = (
-    <div className={styles.chatHeader}>
-      <div className={styles.headerTitle}>✨ Copilot</div>
+    <div className="chat-header">
+      <div className="header-title">✨ Copilot</div>
       <Space size={0}>
         <Button
           type="text"
           icon={<PlusOutlined />}
           onClick={() => {
-            if (agent.isRequesting()) {
-              message.error(
-                '请求正在进行中，您可以在请求完成后创建新会话或立即中止...',
-              );
+            if (loading) {
+              message.error('请求正在进行中，请稍候...');
               return;
             }
-
             if (messages?.length) {
               const timeNow = dayjs().valueOf().toString();
-              abortController.current?.abort();
-              setTimeout(() => {
-                setSessionList([
-                  { key: timeNow, label: '新会话', group: '今天' },
-                  ...sessionList,
-                ]);
-                setCurSession(timeNow);
-                setMessages([]);
-              }, 100);
+              setSessionList([{ key: timeNow, label: '新会话', group: '今天' }, ...sessionList]);
+              setCurSession(timeNow);
+              setMessages([]); // 清空消息
             } else {
               message.error('这已经是一个新会话了。');
             }
           }}
-          className={styles.headerButton}
+          className="header-button"
         />
         <Popover
           placement="bottom"
@@ -293,39 +193,36 @@ const Copilot = (props: CopilotProps) => {
               )}
               activeKey={curSession}
               groupable
-              onActiveChange={async (val) => {
-                abortController.current?.abort();
-                setTimeout(() => {
-                  setCurSession(val);
-                  setMessages(messageHistory?.[val] || []);
-                }, 100);
+              onActiveChange={(val) => {
+                setCurSession(val);
+                setMessages(messageHistory?.[val] || []);
               }}
               styles={{ item: { padding: '0 8px' } }}
-              className={styles.conversations}
+              className="conversations"
             />
           }
         >
-          <Button type="text" icon={<CommentOutlined />} className={styles.headerButton} />
+          <Button type="text" icon={<CommentOutlined />} className="header-button" />
         </Popover>
         <Button
           type="text"
           icon={<CloseOutlined />}
           onClick={() => setCopilotOpen(false)}
-          className={styles.headerButton}
+          className="header-button"
         />
       </Space>
     </div>
   );
 
   const chatList = (
-    <div className={styles.chatList}>
+    <div className="chat-list">
       {messages?.length ? (
         <Bubble.List
           style={{ height: '100%', paddingInline: 16 }}
           items={messages?.map((i) => ({
             ...i.message,
             classNames: {
-              content: i.status === 'loading' ? styles.loadingMessage : '',
+              content: i.status === 'loading' ? 'loading-message' : '',
             },
             typing: i.status === 'loading' ? { step: 5, interval: 20, suffix: <>💗</> } : false,
           }))}
@@ -357,12 +254,8 @@ const Copilot = (props: CopilotProps) => {
             title="我可以帮助您解决以下问题："
             items={MOCK_QUESTIONS.map((i) => ({ key: i, description: i }))}
             onItemClick={(info) => handleUserSubmit(info?.data?.description as string)}
-            style={{
-              marginInline: 16,
-            }}
-            styles={{
-              title: { fontSize: 14 },
-            }}
+            style={{ marginInline: 16 }}
+            styles={{ title: { fontSize: 14 } }}
           />
         </>
       )}
@@ -396,8 +289,8 @@ const Copilot = (props: CopilotProps) => {
   );
 
   const chatSender = (
-    <div className={styles.chatSend}>
-      <div className={styles.sendAction}>
+    <div className="chat-send">
+      <div className="send-action">
         <Button
           icon={<ScheduleOutlined />}
           onClick={() => handleUserSubmit('TypeScript 5.0有哪些新特性？')}
@@ -422,12 +315,10 @@ const Copilot = (props: CopilotProps) => {
               onTrigger(v === '/');
               setInputValue(v);
             }}
-            onSubmit={() => {
-              handleUserSubmit(inputValue);
-              setInputValue('');
-            }}
+            onSubmit={() => handleUserSubmit(inputValue)}
             onCancel={() => {
-              abortController.current?.abort();
+              // 你可以在这里添加中止请求的逻辑
+              console.log('Cancel requested');
             }}
             allowSpeech
             placeholder="输入问题"
@@ -445,7 +336,7 @@ const Copilot = (props: CopilotProps) => {
               const { SendButton, LoadingButton, SpeechButton } = info.components;
               return (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <SpeechButton className={styles.speechButton} />
+                  <SpeechButton className="speech-button" />
                   {loading ? <LoadingButton type="default" /> : <SendButton type="primary" />}
                 </div>
               );
@@ -463,10 +354,10 @@ const Copilot = (props: CopilotProps) => {
         [curSession]: messages,
       }));
     }
-  }, [messages]);
+  }, [messages, curSession]);
 
   return (
-    <div className={styles.copilotChat} style={{ width: copilotOpen ? 400 : 0 }}>
+    <div className="copilot-chat" style={{ width: copilotOpen ? 400 : 0 }}>
       {chatHeader}
       {chatList}
       {chatSender}
@@ -474,91 +365,16 @@ const Copilot = (props: CopilotProps) => {
   );
 };
 
-const useWorkareaStyle = createStyles(({ token, css }) => {
-  return {
-    copilotWrapper: css`
-      min-width: 1000px;
-      height: 100vh;
-      display: flex;
-      background: ${token.colorBgLayout};
-      overflow: hidden;  // 新增：防止外层滚动
-    `,
-    workarea: css`
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;  // 新增：防止内容溢出
-    `,
-    workareaHeader: css`
-      height: 52px;
-      min-height: 52px;  // 新增：固定高度
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 24px;
-      border-bottom: 1px solid ${token.colorBorderSecondary};
-      background: ${token.colorBgContainer};
-    `,
-    headerTitle: css`
-      font-weight: 600;
-      font-size: 16px;
-      color: ${token.colorTextHeading};
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    `,
-    headerButton: css`
-      background: ${token.colorPrimary};
-      border-radius: 8px;
-      height: 32px;
-      width: 100px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #fff;
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: 500;
-      transition: all 0.3s;
-      border: none;
-      &:hover {
-        background: ${token.colorPrimaryHover};
-        color: #fff;
-      }
-    `,
-    workareaBody: css`
-      flex: 1;
-      padding: 4px;
-      background: ${token.colorBgLayout};
-      min-height: 0;
-      overflow: hidden;  // 新增：防止内容区滚动
-    `,
-    bodyContent: css`
-      height: 100%;
-      background: ${token.colorBgContainer};
-      border-radius: 12px;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
-      border: 1px solid ${token.colorBorderSecondary};
-      overflow: hidden;  // 修改：隐藏内部滚动条
-    `,
-    bodyText: css`
-      color: ${token.colorText};
-      padding: 8px;
-    `,
-  };
-});
-
 const CopilotDemo = () => {
-  const { styles: workareaStyles } = useWorkareaStyle();
   const { id: containerId } = useParams();
   const [copilotOpen, setCopilotOpen] = useState(true);
   const codeServerUrl = `/proxy/${containerId}/8080/`;
 
   return (
-    <div className={workareaStyles.copilotWrapper}>
-      <div className={workareaStyles.workarea}>
-        <div className={workareaStyles.workareaHeader}>
-          <div className={workareaStyles.headerTitle}>
+    <div className="copilot-wrapper">
+      <div className="workarea">
+        <div className="workarea-header">
+          <div className="workarea-header-title">
             <img
               src="https://mdn.alipayobjects.com/huamei_iwk9zp/afts/img/A*eco6RrQhxbMAAAAAAAAAAAAADgCCAQ/original"
               draggable={false}
@@ -569,24 +385,21 @@ const CopilotDemo = () => {
             <span>Educode</span>
           </div>
           {!copilotOpen && (
-            <div 
-              onClick={() => setCopilotOpen(true)} 
-              className={workareaStyles.headerButton}
-            >
+            <div onClick={() => setCopilotOpen(true)} className="workarea-header-button">
               <span>AI Copilot</span>
             </div>
           )}
         </div>
-        
-        <div className={workareaStyles.workareaBody}>
-          <div className={workareaStyles.bodyContent}>
+
+        <div className="workarea-body">
+          <div className="body-content">
             <iframe
               src={codeServerUrl}
               height="100%"
               width="100%"
-              style={{ 
+              style={{
                 border: 'none',
-                overflow: 'hidden'  // 新增：隐藏 iframe 内部滚动条
+                overflow: 'hidden',
               }}
               allow="clipboard-read;clipboard-write"
               data-communication="postmessage"

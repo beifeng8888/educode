@@ -1,0 +1,12 @@
+pydantic-ai
+pydantic-ai[examples]
+langchain
+langchain-community
+unstructured[all-docs]
+pillow
+numpy
+psycopg2-binary
+pgvector
+python-dotenv
+openai
+requests

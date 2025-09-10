@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "agent:install": "cd ../prj && python3 -m venv venv && source venv/bin/activate && pip install -r requirements.txt",
+    "agent:start": "cd ../prj && source venv/bin/activate && python3 api_server.py"
   },
   "dependencies": {
     "@ant-design/icons": "^6.0.0",

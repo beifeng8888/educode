@@ -1,0 +1,14 @@
+{
+  "database": {
+    "name": "knowledge",
+    "user": "hwx",
+    "password": "060610",
+    "host": "localhost",
+    "port": 5432
+  },
+  "embedding": {
+    "provider": "siliconflow",
+    "base_url": "https://api.siliconflow.cn/v1",
+    "model": "BAAI/bge-large-zh-v1.5"
+  }
+}

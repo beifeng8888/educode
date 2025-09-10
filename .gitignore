@@ -18,3 +18,16 @@ temp.yaml
 bin
 **/config/config.yaml
 cookie
+
+# Python
+prj/venv/
+__pycache__/
+*.pyc
+
+# Environment variables
+.env
+
+# IDE / OS files
+.vscode/
+.idea/
+.DS_Store
